@@ -1,0 +1,27 @@
+@font-face{font-family:Cormorant;src:url(assets/cormorant.woff2);font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/manrope.woff2);font-display:swap}
+body{margin:0;color:#102d4b;background:#f3e8da}
+main{position:relative;isolation:isolate;overflow:hidden;height:100vh;height:100svh;min-height:320px;display:flex;align-items:center}
+.paper,.paper::before,.paper::after{position:absolute;inset:0;z-index:-1}
+.paper::before,.paper::after{content:"";background:url(assets/histoire.webp) left center/550% auto}
+.paper::before{background-size:550% 100%;background-repeat:no-repeat}
+.paper::after{background-size:100% auto;filter:blur(22px);opacity:.28;transform:scale(1.1);mask-image:linear-gradient(to right,black,transparent 45%)}
+.paper img{position:absolute;right:0;top:50%;transform:translateY(-50%);width:86vw;height:auto;mask-image:linear-gradient(to right,transparent,black 12%),linear-gradient(transparent,black 4%,black 96%,transparent);mask-composite:intersect}
+header{margin-left:5.5vw;position:relative}
+h1{font:400 8.25vw/.99 Cormorant,Georgia,serif;letter-spacing:-.055em;margin:0 0 2vw -.035em;animation:rise 1.15s both}
+p{font:400 clamp(14px,1.3vw,26px)/1.55 Manrope,sans-serif;letter-spacing:.015em;margin:0;animation:rise 1.1s .22s both}
+@keyframes rise{from{opacity:0;transform:translateY(12px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@media(min-aspect-ratio: 19/10){.paper img{width:86vw;object-fit:contain}header{margin-left:5vw}h1{font-size:8vw}}
+@media(max-aspect-ratio: 13/10){
+ .paper img{height:auto;top:auto;bottom:0;transform:none;width:100%;mask-image:linear-gradient(transparent,black 12%)}
+ main{align-items:flex-start}
+ header{margin:3vh 0 0 7vw}
+ h1{font-size:min(10vw,10vh)}
+}
+@media(max-aspect-ratio: 1/1){
+ .paper img{width:128%;max-height:66%;object-fit:contain;object-position:right bottom}
+ header{margin:10svh auto 0;text-align:center}
+ h1{font-size:min(18vw,12svh);margin-bottom:2vh}
+ p{font-size:clamp(14px,3vw,20px)}
+}
+@media(prefers-reduced-motion:reduce){h1,p{animation:none}}
