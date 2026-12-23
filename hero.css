@@ -69,7 +69,7 @@ PREVIOUS VERSION :
   width: max(120vw, 188svh);
   max-width: none;
   height: auto;
-  right: -150vw;
+  right: -20vw;
   top: 45%;
   transform: translateY(-45%);
   display: block;
