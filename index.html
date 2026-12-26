@@ -6,13 +6,27 @@
   <meta name="description" content="Lectures — droit, économie et commerce international.">
   <meta name="theme-color" content="#10263e">
   <title>LECTURES 2026 — Bibliothecae</title>
+  <script>
+    /* Before first paint, distinguish the entrance from the real homepage. */
+    (() => {
+      const html = document.documentElement;
+      let seen = false;
+      try { seen = sessionStorage.getItem("bibliothecae.entrance.v1") === "1"; } catch {}
+      html.classList.add(seen || location.hash === "#fields" ? "entrance-bypass" : "entrance-pending");
+      // Fail open if the entrance script cannot initialise.
+      setTimeout(() => html.classList.remove("entrance-pending", "entrance-bypass"), 5000);
+    })();
+  </script>
   <link rel="preload" href="assets/cormorant.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="hero.css?v=20261223-1">
-  <script defer src="hero.js?v=20261223-1"></script>
+  <link rel="stylesheet" href="hero.css?v=release-20261226">
+  <script defer src="hero.js?v=release-20261226"></script>
+  <link rel="stylesheet" href="dashboard.css?v=release-20261226">
+  <script defer src="data.js?v=release-20261226"></script>
+  <script defer src="dashboard.js?v=release-20261226"></script>
 </head>
 <body>
   <main>
-    <div class="journey" id="accueil">
+    <div class="journey" id="accueil" aria-label="Bibliothecae entrance">
       <div class="scene">
         <div class="engraving" aria-hidden="true">
           <img src="assets/histoire2.webp?v=20261223-1" width="1672" height="941" alt="" fetchpriority="high">
@@ -21,9 +35,13 @@
         <header class="hero-copy">
           <h1><span class="title-word">LECTURES</span> <span class="title-year">2026</span></h1>
         </header>
-        <a class="scroll-link" href="#fields" aria-label="Découvrir les domaines de connaissance">
-          <span>Découvrir</span><span class="scroll-line" aria-hidden="true"></span>
-        </a>
+        <div class="art-caption"><cite>History Instructing Youth</cite><span>After the 1896 U.S. silver certificate.</span></div>
+        <div class="entrance-controls">
+          <a class="scroll-link entrance-enter" href="#fields" id="enter-library">
+            <span>Enter the library</span><span class="entrance-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a class="entrance-skip" href="#fields" id="skip-entrance">Skip animation</a>
+        </div>
         <div class="passage" aria-hidden="true">
           <div class="veil veil-left"></div>
           <div class="veil veil-right"></div>
@@ -31,10 +49,128 @@
         </div>
       </div>
     </div>
-    <section class="fields" id="fields" aria-labelledby="fields-title" tabindex="-1">
-      <div class="fields-inner">
-        <h2 id="fields-title" lang="en">Fields of Knowledge</h2>
+    <section class="fields bibliothecae" id="fields" aria-labelledby="fields-title" tabindex="-1" lang="en">
+      <div class="biblio-shell">
+        <header class="biblio-masthead">
+          <a class="biblio-brand" href="#fields" aria-label="Bibliothecae — homepage"><span class="biblio-mark" aria-hidden="true">B.</span><span>Bibliothecae<small>Personal library</small></span></a>
+          <nav class="biblio-nav" aria-label="Library navigation">
+            <button type="button" data-view="room" aria-current="page">Today</button>
+            <button type="button" data-view="library">Library</button>
+            <button type="button" data-view="debates">Debates</button>
+            <button type="button" data-view="notebook">Notebook</button>
+          </nav>
+          <div class="masthead-actions"><form id="biblio-search-form" class="biblio-search" role="search"><label class="sr-only" for="biblio-search">Find a title, author or concept</label><input id="biblio-search" placeholder="Find in library…" autocomplete="off"><button type="submit" aria-label="Search library"><span class="search-glyph" aria-hidden="true"></span></button></form><button type="button" id="profile-open" class="profile-button" aria-label="Personalise your reading room">B</button></div>
+        </header>
+        <div class="biblio-content">
+          <div class="biblio-view" id="view-room" data-panel="room">
+            <div class="room-heading">
+              <div><p class="biblio-eyebrow" id="room-date">Your library</p><h2 id="fields-title" class="biblio-display">Your reading room.</h2></div>
+              <div class="day-context"><span id="day-message"></span><button type="button" class="text-button" id="customise-open">Personalise <span aria-hidden="true">↗</span></button></div>
+            </div>
+            <section class="intention-bar" aria-labelledby="intention-title">
+              <h3 class="intention-label" id="intention-title">What are we working on today?</h3>
+              <div class="intention-choice">
+                <div class="focus-modes" role="group" aria-label="Study intention">
+                  <button type="button" data-mode="reading" aria-pressed="true"><span class="mode-dot" aria-hidden="true"></span>Read</button>
+                  <button type="button" data-mode="research" aria-pressed="false"><span class="mode-dot" aria-hidden="true"></span>Research</button>
+                  <button type="button" data-mode="debate" aria-pressed="false"><span class="mode-dot" aria-hidden="true"></span>Debate</button>
+                  <button type="button" data-mode="revision" aria-pressed="false"><span class="mode-dot" aria-hidden="true"></span>Revise</button>
+                </div>
+                <p class="room-intro intention-guidance" id="room-intro" aria-live="polite">Make space for one carefully examined argument.</p>
+              </div>
+            </section>
+            <div class="room-primary">
+              <article class="continue-card">
+                <div class="continue-art" aria-hidden="true"></div><div class="continue-content"><p class="biblio-eyebrow" id="continue-kicker">Your next reading</p><span class="continue-author" id="continue-author"></span><h3 id="continue-title">Choose a reading</h3><p id="continue-plan"></p><button type="button" class="biblio-button light" id="continue-open">Open reading <span aria-hidden="true">↗</span></button></div>
+                <div class="feature-book" aria-hidden="true"><div class="cover-inner"><span id="cover-author"></span><span class="cover-rule"></span><strong id="cover-title"></strong><span class="cover-ornament"></span><small>BIBLIOTHECAE</small></div><div id="feature-custom-cover" hidden></div></div>
+                <div class="continue-bottom"><span id="continue-domain">From your library</span><span id="continue-state"></span></div>
+              </article>
+              <article class="focus-card"><div class="focus-top"><h3>Deep focus</h3><span id="focus-time-label">25 min</span></div><p id="focus-description">One question. One disciplined session.</p><div class="focus-clock"><div class="focus-ring" id="focus-ring"><div class="focus-clock-value" id="timer-display" role="timer" aria-label="Remaining focus time">25:00</div><span class="ring-caption">Time remaining</span></div><label class="sr-only" for="focus-duration">Session duration</label><select id="focus-duration"><option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option></select></div><div class="focus-actions"><button type="button" class="biblio-button primary" id="timer-start">Begin focus</button><button type="button" class="biblio-button subtle" id="timer-end" hidden>End session</button></div><p class="focus-foot" id="focus-foot">Timed sessions are saved in Notebook.</p></article>
+              <article class="room-progress" aria-label="Reading progress"><div class="progress-label"><span>Your progress</span><button class="text-button" type="button" data-view="notebook" aria-label="Open notebook">↗</button></div><strong id="progress-count">—</strong><div class="progress-track" role="progressbar" aria-label="Books marked completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track"><div id="progress-fill"></div></div><p id="progress-note">Completed readings</p><div class="activity-heading"><span>Last 7 days</span><strong id="activity-total">0 min</strong></div><div id="activity-chart" class="activity-chart" aria-label="Recorded focus minutes in the past seven days"></div><p id="activity-caption">Your sessions will appear here.</p></article>
+            </div>
+            <section class="daily-row"><article class="encounter" aria-labelledby="encounter-heading"><div class="encounter-text"><p class="biblio-eyebrow">A question for today</p><h3 id="encounter-heading"></h3><p class="encounter-authors" id="encounter-authors"></p><p id="encounter-exercise"></p><div class="encounter-actions"><button type="button" class="biblio-button primary" id="encounter-open">Examine the question <span aria-hidden="true">↗</span></button><button type="button" class="text-button" id="encounter-next">Another question ↻</button></div></div></article><article class="desk-card"><p class="biblio-eyebrow">Your research desk</p><h3 id="desk-title">Make your thinking visible.</h3><p id="desk-copy">Open a reading to capture an argument, a counterexample or a reference.</p><button type="button" class="biblio-button subtle" data-view="notebook">Open notebook ↗</button><span class="desk-decoration" aria-hidden="true">¶</span></article></section>
+            <section class="domain-section" aria-labelledby="domain-heading"><div class="section-heading"><div><h3 id="domain-heading">Explore by discipline</h3><p>Choose the field you want to understand more deeply.</p></div><button type="button" class="text-button" data-view="library">All readings ↗</button></div><div id="domain-list" class="domain-list"></div></section>
+          </div>
+          <div class="biblio-view" id="view-library" data-panel="library" hidden>
+            <div class="view-heading shelf-heading"><h2 class="biblio-display">The Library.</h2><p>Your collection of works, theories and perspectives.</p></div>
+            <div class="library-tools">
+              <label class="sr-only" for="library-query">Search readings</label><input id="library-query" placeholder="Search title, author, reading plan…">
+              <label class="sr-only" for="library-domain">Filter by discipline</label><select id="library-domain"><option value="">All disciplines</option></select>
+              <label class="sr-only" for="library-status">Filter by reading status</label><select id="library-status"><option value="">All statuses</option><option value="unread">Not completed</option><option value="completed">Completed</option><option value="saved">Saved</option></select>
+            </div>
+            <div class="shelf-summary"><p class="result-count" id="library-count" aria-live="polite"></p><span class="shelf-cover-note">Illustrated catalogue covers</span></div>
+            <div class="reading-list bookshelf" id="library-list"></div>
+          </div>
+          <div class="biblio-view" id="view-debates" data-panel="debates" hidden>
+            <div class="view-heading"><h2 class="biblio-display">Ideas in conflict.</h2><p>Read the opposing arguments before formulating a position. These questions come from the original study plan.</p></div>
+            <div class="debate-list" id="debate-list"></div>
+          </div>
+          <div class="biblio-view" id="view-notebook" data-panel="notebook" hidden>
+            <div class="view-heading"><h2 class="biblio-display">Notebook.</h2><p>Saved readings, analytical notes and explicitly completed focus sessions. Stored locally on this device.</p></div>
+            <div class="notebook-actions"><button type="button" class="biblio-button primary" id="export-data">Export research backup</button><label class="biblio-button subtle import-label" for="import-data">Merge a backup<input type="file" id="import-data" accept="application/json,.json"></label></div>
+            <div class="notebook-grid">
+              <section><h3>Saved readings</h3><div id="saved-list"></div></section>
+              <section><h3>Research notes</h3><div id="note-list"></div></section>
+              <section><h3>Focus sessions</h3><div id="session-list"></div></section>
+            </div>
+          </div>
+          <footer class="biblio-footer"><span>Bibliothecae · Personal research library</span><button type="button" class="text-button entrance-replay" id="replay-entrance">Entrance artwork ↗</button><span id="visit-status"></span><span id="storage-status" role="status">Saved on this device</span></footer>
+        </div>
       </div>
+      <dialog id="profile-dialog" class="biblio-dialog profile-dialog" aria-labelledby="profile-title"><form id="profile-form" class="dialog-inner"><div class="dialog-top"><h2 id="profile-title" class="detail-title">Make it yours.</h2><button class="dialog-close" type="button" id="profile-close" aria-label="Close preferences">×</button></div><p>Your choices stay on this device and shape your daily recommendations.</p><label for="profile-name">Name or initials</label><input id="profile-name" maxlength="35" placeholder="How should we address you?"><label for="profile-domain">Current priority</label><select id="profile-domain"><option value="">All disciplines</option></select><label for="profile-goal">What are you working towards?</label><input id="profile-goal" maxlength="100" placeholder="e.g. International economic law"><button class="biblio-button primary" type="submit">Save preferences</button></form></dialog>
+      <dialog id="reading-dialog" class="biblio-dialog" aria-labelledby="detail-title">
+        <div class="dialog-inner">
+          <div class="dialog-top"><p class="biblio-eyebrow" id="detail-domain"></p><button class="dialog-close" type="button" id="close-reading" aria-label="Close reading">×</button></div>
+          <div class="fiche-layout">
+            <div class="fiche-cover-column" id="fiche-cover-column" hidden>
+              <div id="detail-cover" class="fiche-cover" hidden></div>
+              <button type="button" class="text-button cover-edit-trigger" id="cover-edit-open">Customise cover <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="fiche-text">
+              <p class="detail-author" id="detail-author"></p>
+              <h2 class="detail-title" id="detail-title"></h2>
+              <p class="fiche-scope-label" id="detail-scope-label" hidden>Reading plan</p>
+              <p id="detail-plan" class="detail-plan"></p>
+              <div id="detail-book-controls" class="detail-controls">
+                <button type="button" class="biblio-button primary" id="detail-complete">Mark completed</button>
+                <button type="button" class="biblio-button subtle" id="detail-save">Save reading</button>
+              </div>
+            </div>
+          </div>
+          <section class="cover-editor detail-section" id="cover-editor" aria-labelledby="cover-editor-title" hidden>
+            <div class="cover-editor-heading"><div><h3 id="cover-editor-title">Make this edition yours.</h3><p>Choose an original composition, a jacket saved in the catalogue, or a personal image.</p></div><button type="button" class="text-button" id="cover-edit-cancel">Cancel</button></div>
+            <div class="cover-editor-grid">
+              <div class="cover-edit-stage"><div id="cover-edit-preview" aria-label="Cover preview"></div></div>
+              <div class="cover-edit-controls">
+                <label for="cover-source">Cover source</label>
+                <select id="cover-source"><option value="original">Bibliothecae design</option><option value="image">Personal image</option><option value="edition" id="cover-edition-option" hidden>Catalogue jacket</option></select>
+                <div id="cover-original-controls">
+                  <label for="cover-theme">Colour palette</label><select id="cover-theme"><option value="auto">Original discipline colour</option><option value="navy">Midnight navy</option><option value="sage">Sage green</option><option value="ivory">Ivory & ink</option><option value="wine">Burgundy</option><option value="cobalt">Engraving blue</option><option value="plum">Plum</option></select>
+                  <label for="cover-composition">Composition</label><select id="cover-composition"><option value="auto">Original composition</option><option value="0">Framed illustration</option><option value="1">Full image</option><option value="2">Editorial left</option><option value="3">Arched engraving</option><option value="4">Side illustration</option><option value="5">Horizontal engraving</option></select>
+                </div>
+                <div id="cover-image-controls" hidden>
+                  <label class="cover-upload biblio-button subtle" for="cover-file">Choose an image <span aria-hidden="true">↑</span><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"></label>
+                  <p class="cover-upload-hint">JPG, PNG, WebP, GIF or AVIF · up to 20 MB.</p>
+                  <label for="cover-fit">Image fit</label><select id="cover-fit"><option value="cover">Fill the cover</option><option value="contain">Keep whole image</option></select>
+                  <div class="cover-range"><label for="cover-zoom">Zoom</label><output id="cover-zoom-value" for="cover-zoom">100%</output></div><input id="cover-zoom" type="range" min="100" max="220" step="1" value="100">
+                  <div class="cover-range"><label for="cover-x">Horizontal position</label><output id="cover-x-value" for="cover-x">50%</output></div><input id="cover-x" type="range" min="0" max="100" step="1" value="50">
+                  <div class="cover-range"><label for="cover-y">Vertical position</label><output id="cover-y-value" for="cover-y">50%</output></div><input id="cover-y" type="range" min="0" max="100" step="1" value="50">
+                </div>
+                <div class="cover-edit-actions"><button type="button" class="biblio-button primary" id="cover-save">Save cover</button><button type="button" class="biblio-button subtle" id="cover-reset">Restore original</button></div>
+                <p id="cover-edit-status" class="cover-edit-status" role="status">Saved on this device.</p>
+              </div>
+            </div>
+          </section>
+          <section id="detail-sources" class="detail-section" hidden><h3>Associated sources</h3><div id="detail-source-list"></div></section>
+          <section class="detail-section">
+            <label class="note-label" for="detail-note">Your analytical notes</label>
+            <p class="note-hint">Thesis · mechanism · assumptions · evidence · objection · judgement</p>
+            <textarea id="detail-note" rows="7" maxlength="20000" placeholder="Write an argument, a question or a reference to revisit…"></textarea>
+            <button type="button" class="biblio-button primary" id="detail-note-save">Save note</button><span id="note-status" role="status"></span>
+          </section>
+        </div>
+      </dialog>
+      <noscript><p class="biblio-noscript">Enable JavaScript to use your research library and save reading progress.</p></noscript>
     </section>
   </main>
 </body>

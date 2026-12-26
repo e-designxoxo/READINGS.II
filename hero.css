@@ -246,3 +246,36 @@ PREVIOUS VERSION :
   background-size: auto, 360px auto;
   mask-image: linear-gradient(transparent, black);
 }
+
+/* V4: The engraving is a cinematic entrance, not a scrolling homepage.
+   The original artwork, typography and crop remain untouched. */
+.entrance-pending,.entrance-active{overflow:hidden;overscroll-behavior:none}
+.entrance-pending body,.entrance-active body{overflow:hidden;overscroll-behavior:none}
+.entrance-pending .journey,.entrance-active .journey{position:fixed;inset:0;z-index:1000;height:100%;min-height:0;isolation:isolate;opacity:var(--gate-opacity,1);background:var(--night)}
+.entrance-pending .scene,.entrance-active .scene{height:100%;min-height:0;overflow:hidden}
+.entrance-bypass .journey,.entrance-entered .journey,.journey[hidden]{display:none!important}
+.entrance-pending .fields,.entrance-active .fields,.entrance-entered .fields,.entrance-bypass .fields{margin-top:0}
+.entrance-pending .fields::before,.entrance-active .fields::before,.entrance-entered .fields::before,.entrance-bypass .fields::before{display:none!important}
+.entrance-controls{position:absolute;left:4.7%;bottom:4.4%;z-index:6;display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.scroll-link.entrance-enter{position:relative;inset:auto;display:inline-flex;align-items:center;justify-content:space-between;gap:clamp(22px,3vw,48px);min-height:62px;padding:13px 15px 13px 24px;border:1px solid #fff9e885;border-radius:4px;background:#0d2236bb;color:#f8f5ed;letter-spacing:.035em;text-transform:none;font-size:clamp(14px,1.3vw,19px);font-weight:550;line-height:1.2;opacity:var(--copy-opacity);backdrop-filter:blur(16px);transition:background .3s ease,border .3s ease,transform .3s ease;animation:arrive 1.15s .42s both}
+.scroll-link.entrance-enter:hover{background:#f8f5ed;color:#10263e;border-color:#f8f5ed;transform:translateY(-3px)}
+.scroll-link.entrance-enter:active{transform:translateY(0) scale(.98)}
+.entrance-arrow{width:37px;height:37px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;line-height:1;font-size:20px;transition:transform .35s ease}
+.entrance-enter:hover .entrance-arrow{transform:rotate(12deg)}
+.entrance-skip{font:500 12px/1.5 Manrope,sans-serif;color:#f8f5ed;text-decoration:none;padding:7px 0;opacity:.8;text-shadow:0 1px 5px #0e233b}
+.entrance-skip:hover{text-decoration:underline;opacity:1}
+.entrance-skip:focus-visible{outline:2px solid #408ee0;outline-offset:4px}
+.entrance-running .entrance-enter{pointer-events:none;animation:none;transition:none}
+.entrance-running .entrance-controls{z-index:6}
+.entrance-running .entrance-skip{position:relative;opacity:var(--skip-opacity,1);color:var(--skip-color,#f8f5ed)}
+.entrance-active .paper-wash{background:linear-gradient(180deg,#f3f1ebd9,#f3f1eb),url(assets/paper-grain.webp);background-size:auto,360px auto}
+.entrance-active .art-caption,.entrance-pending .art-caption{bottom:calc(4.4% + 118px)}
+.entrance-replay{white-space:nowrap}
+@media(max-aspect-ratio:1/1){.entrance-controls{left:6%;bottom:5%}.scroll-link.entrance-enter{min-height:54px;padding:9px 10px 9px 15px;gap:14px}.entrance-arrow{width:33px;height:33px;font-size:17px}.entrance-active .art-caption,.entrance-pending .art-caption{top:17%;bottom:auto}.entrance-skip{font-size:11px}}
+/* On a very narrow phone the year sits above the call to action, not over it. */
+@media(max-width:480px) and (max-aspect-ratio:1/1){.entrance-active .title-year,.entrance-pending .title-year{bottom:calc(5% + 101px);right:6%}.entrance-controls{gap:7px}.scroll-link.entrance-enter{font-size:14px}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){.entrance-controls{bottom:3%;gap:3px}.scroll-link.entrance-enter{min-height:42px;padding:5px 9px 5px 14px}.entrance-arrow{width:29px;height:29px}.entrance-active .art-caption,.entrance-pending .art-caption{bottom:calc(3% + 74px)}.entrance-skip{padding:1px 0;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.entrance-enter,.entrance-arrow{animation:none!important;transition:none!important}}
+/* Replay only when JavaScript has initialised the entrance. */
+.entrance-replay{display:none}
+.entrance-entered .entrance-replay{display:inline-flex}

@@ -39,6 +39,10 @@ const READING_DATA = {
     "T": {
       "label": "Manuels et méthodes",
       "color": "var(--d-T)"
+    },
+    "P": {
+      "label": "Théorie et idéologies politiques",
+      "color": "#53647f"
     }
   },
   "priorities": {
@@ -391,6 +395,46 @@ const READING_DATA = {
       "author": "Varian, Melitz",
       "title": "Intermediate Microeconomics",
       "reading": "Choix, firme, monopole, externalités"
+    },
+    {
+      "id": "E43",
+      "domain": "P",
+      "priority": 1,
+      "author": "Heywood",
+      "title": "Political Ideologies: An Introduction",
+      "reading": "7e éd. (2021). Chap. 1, puis chaque famille doctrinale ; comparer valeurs, variantes internes et institutions."
+    },
+    {
+      "id": "E44",
+      "domain": "P",
+      "priority": 1,
+      "author": "Freeden",
+      "title": "Ideology: A Very Short Introduction",
+      "reading": "2e éd. (2026). Introduction, définition de l’idéologie, familles et formes contemporaines ; distinguer idéologie et doctrine."
+    },
+    {
+      "id": "E45",
+      "domain": "P",
+      "priority": 1,
+      "author": "Freeden",
+      "title": "Ideologies and Political Theory: A Conceptual Approach",
+      "reading": "1996 ; édition OUP 1998. Étudier la morphologie conceptuelle, les concepts centraux, adjacents et périphériques, puis comparer deux familles."
+    },
+    {
+      "id": "E46",
+      "domain": "P",
+      "priority": 2,
+      "author": "Skinner",
+      "title": "The Foundations of Modern Political Thought — Vol. I: The Renaissance",
+      "reading": "1978. Contextualiser les textes de la Renaissance ; relier vocabulaire, institutions et interventions politiques."
+    },
+    {
+      "id": "E47",
+      "domain": "P",
+      "priority": 2,
+      "author": "Skinner",
+      "title": "The Foundations of Modern Political Thought — Vol. II: The Age of Reformation",
+      "reading": "1978. Étudier les controverses sur la résistance, l’autorité politique et la Réforme ; comparer les contextes confessionnels."
     }
   ],
   "weeks": [
@@ -870,6 +914,84 @@ const READING_DATA = {
       "usage": "Étudier bonne foi, hardship et inexécution ; comparer aux droits nationaux.",
       "caution": "Force obligatoire dépend du mode d'incorporation et du forum ; ne pas assimiler à une convention.",
       "url": "https://www.unidroit.org/fr/instruments/contrats-du-commerce/principes-dunidroit-2016/"
+    },
+    {
+      "id": "A28",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Notice éditeur",
+      "author": "Heywood",
+      "title": "Political Ideologies: An Introduction",
+      "date": "2021",
+      "related": "E43",
+      "access": "Bloomsbury Academic · ISBN 9781350928800 (ebook)",
+      "usage": "7e éd. (2021). Chap. 1, puis chaque famille doctrinale ; comparer valeurs, variantes internes et institutions.",
+      "caution": "Manuel introductif ; compléter par les textes primaires. Accès selon droits.",
+      "url": "https://www.bloomsbury.com/uk/political-ideologies-9781350928800/"
+    },
+    {
+      "id": "A29",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Notice éditeur",
+      "author": "Freeden",
+      "title": "Ideology: A Very Short Introduction",
+      "date": "2026",
+      "related": "E44",
+      "access": "Oxford University Press · ISBN numérique 9780198919957",
+      "usage": "2e éd. (2026). Introduction, définition de l’idéologie, familles et formes contemporaines ; distinguer idéologie et doctrine.",
+      "caution": "Notice et aperçu ; accès intégral selon droits. Accès selon droits.",
+      "url": "https://academic.oup.com/book/63347"
+    },
+    {
+      "id": "A30",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Notice éditeur",
+      "author": "Freeden",
+      "title": "Ideologies and Political Theory: A Conceptual Approach",
+      "date": "1996 / 1998",
+      "related": "E45",
+      "access": "Oxford University Press · ISBN imprimé 9780198294146",
+      "usage": "1996 ; édition OUP 1998. Étudier la morphologie conceptuelle, les concepts centraux, adjacents et périphériques, puis comparer deux familles.",
+      "caution": "Monographie théorique ; distinguer cartographie des concepts et jugement normatif. Accès selon droits.",
+      "url": "https://academic.oup.com/book/3196"
+    },
+    {
+      "id": "A31",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Notice éditeur",
+      "author": "Skinner",
+      "title": "The Foundations of Modern Political Thought — Vol. I: The Renaissance",
+      "date": "1978",
+      "related": "E46",
+      "access": "Cambridge University Press · ISBN broché 9780521293372",
+      "usage": "1978. Contextualiser les textes de la Renaissance ; relier vocabulaire, institutions et interventions politiques.",
+      "caution": "Étude historique, pas un manuel des idéologies modernes. Accès selon droits.",
+      "url": "https://doi.org/10.1017/CBO9780511817878"
+    },
+    {
+      "id": "A32",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Notice éditeur",
+      "author": "Skinner",
+      "title": "The Foundations of Modern Political Thought — Vol. II: The Age of Reformation",
+      "date": "1978",
+      "related": "E47",
+      "access": "Cambridge University Press · ISBN broché 9780521294355",
+      "usage": "1978. Étudier les controverses sur la résistance, l’autorité politique et la Réforme ; comparer les contextes confessionnels.",
+      "caution": "Étude historique ; ne pas projeter les catégories partisanes actuelles sur le XVIe siècle. Accès selon droits.",
+      "url": "https://doi.org/10.1017/CBO9780511817892"
+    },
+    {
+      "id": "A33",
+      "domain": "Théorie et idéologies politiques",
+      "type": "Encyclopédie universitaire",
+      "author": "Stanford Encyclopedia of Philosophy",
+      "title": "Positive and Negative Liberty",
+      "date": "Évolutif",
+      "related": "E43, E44, E45",
+      "access": "Libre en ligne",
+      "usage": "Distinguer liberté négative, liberté positive et autonomie ; construire la discussion liberté-égalité.",
+      "caution": "Source secondaire révisable ; confronter à Berlin et à ses critiques.",
+      "url": "https://plato.stanford.edu/entries/liberty-positive-negative/"
     }
   ]
 };
@@ -919,5 +1041,10 @@ const BOOK_ACCESS = {
   E39: ["Manuels en ligne", "https://www.core-econ.org/ebooks/", "CORE Econ · The Economy 2.0"],
   E40: ["Édition · EN", "https://academic.oup.com/edited-volume/38582", "Oxford University Press"],
   E41: ["Édition · EN", "https://www.cambridge.org/core/books/adam-smiths-wealth-of-nations/5E31283C6C066E9965A35F556D294601", "Cambridge University Press"],
-  E42: ["Édition · FR", "https://editions.institutcoppet.org/produit/adam-smith-la-richesse-des-nations/", "Institut Coppet"]
+  E42: ["Édition · FR", "https://editions.institutcoppet.org/produit/adam-smith-la-richesse-des-nations/", "Institut Coppet"],
+  E43: ["Notice éditeur · EN", "https://www.bloomsbury.com/uk/political-ideologies-9781350928800/", "Bloomsbury Academic · ISBN 9781350928800 (ebook)"],
+  E44: ["Notice éditeur · EN", "https://academic.oup.com/book/63347", "Oxford University Press · ISBN numérique 9780198919957"],
+  E45: ["Notice éditeur · EN", "https://academic.oup.com/book/3196", "Oxford University Press · ISBN imprimé 9780198294146"],
+  E46: ["Notice éditeur · EN", "https://doi.org/10.1017/CBO9780511817878", "Cambridge University Press · ISBN broché 9780521293372"],
+  E47: ["Notice éditeur · EN", "https://doi.org/10.1017/CBO9780511817892", "Cambridge University Press · ISBN broché 9780521294355"]
 };

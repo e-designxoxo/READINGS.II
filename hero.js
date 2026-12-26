@@ -1,58 +1,105 @@
-/* Three-stage, reversible scroll sequence. No dependencies or scroll hijacking. */
+/* Entrance V4 — a click-driven, three-act gate. No scroll hijacking. */
 (() => {
-  const track = document.querySelector(".journey");
-  const scene = document.querySelector(".scene");
-  const link = document.querySelector(".scroll-link");
-  if (!track || !scene) return;
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  "use strict";
+  const html = document.documentElement;
+  const gate = document.getElementById("accueil");
+  const scene = gate?.querySelector(".scene");
+  const enter = document.getElementById("enter-library");
+  const skip = document.getElementById("skip-entrance");
+  const home = document.getElementById("fields");
+  const replay = document.getElementById("replay-entrance");
+  if (!gate || !scene || !enter || !skip || !home) {
+    html.classList.remove("entrance-pending", "entrance-bypass");
+    return;
+  }
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // Edit this single value to calibrate the complete cinematic sequence.
+  const DURATION = 2100;
+  const KEY = "bibliothecae.entrance.v1";
   const clamp = n => Math.max(0, Math.min(1, n));
   const ease = n => n * n * (3 - 2 * n);
-  const phase = (p, start, end) => ease(clamp((p - start) / (end - start)));
+  const phase = (p, a, b) => ease(clamp((p - a) / (b - a)));
   const lerp = (a, b, t) => a + (b - a) * t;
-  let frame = 0;
   const put = (name, value) => scene.style.setProperty("--" + name, value);
-  function paint() {
-    frame = 0;
-    if (reduced.matches) return;
-    const rect = track.getBoundingClientRect();
-    const travel = Math.max(1, track.offsetHeight - scene.offsetHeight);
-    const p = clamp(-rect.top / travel);
-    // I: approach the sculpture; the title dissolves.
-    const approach = phase(p, 0, .58);
-    const titleOut = phase(p, .055, .32);
+  let frame = 0, running = false, active = false;
+  function paint(p) {
+    // I — Approach the engraving.
+    const approach = phase(p, 0, .56), titleOut = phase(p, .035, .28);
     put("zoom", (1 + .21 * approach).toFixed(4));
     put("shift", (-30 * approach).toFixed(2) + "px");
     put("copy-opacity", (1 - titleOut).toFixed(4));
-    if (link) {
-      link.tabIndex = titleOut > .95 ? -1 : 0;
-      link.style.pointerEvents = titleOut > .95 ? "none" : "";
-    }
     put("copy-y", (-23 * titleOut).toFixed(2) + "px");
-    // II: magnified engraved details sweep from opposite sides and rise.
-    const sweep = phase(p, .12, .59);
-    const veilIn = phase(p, .08, .35);
-    const veilOut = phase(p, .59, .87);
+    // II — Engraved textures approach from the sides, rising as they soften.
+    const sweep = phase(p, .09, .59), veil = phase(p, .06, .32) * (1 - phase(p, .56, .82));
     put("left-x", lerp(-113, 15, sweep).toFixed(2) + "%");
     put("right-x", lerp(113, -15, sweep).toFixed(2) + "%");
     put("veil-y", lerp(14, -12, sweep).toFixed(2) + "%");
-    put("veil-opacity", (veilIn * (1 - veilOut)).toFixed(4));
+    put("veil-opacity", veil.toFixed(4));
     put("veil-blur", lerp(27, 9, sweep).toFixed(2) + "px");
-    put("art-opacity", (1 - phase(p, .43, .81)).toFixed(4));
-    // III: paper fibres resolve into the identical background of the next section.
-    put("paper-opacity", phase(p, .45, .82).toFixed(4));
+    put("art-opacity", (1 - phase(p, .39, .79)).toFixed(4));
+    // III — Ivory paper washes through the image, then dissolves into the dashboard.
+    put("paper-opacity", phase(p, .46, .82).toFixed(4));
+    put("skip-color", p > .65 ? "#10263e" : "#f8f5ed");
+    gate.style.setProperty("--gate-opacity", (1 - phase(p, .81, 1)).toFixed(4));
   }
-  function schedule() {
-    if (!frame) frame = requestAnimationFrame(paint);
+  const top = () => window.scrollTo({top:0,left:0,behavior:"instant"});
+  function finish({focus = true, remember = true} = {}) {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0; running = false; active = false;
+    gate.hidden = true;
+    gate.classList.remove("entrance-running");
+    html.classList.remove("entrance-active", "entrance-pending", "entrance-bypass");
+    html.classList.add("entrance-entered");
+    home.inert = false;
+    home.removeAttribute("aria-hidden");
+    enter.removeAttribute("aria-disabled");
+    if (remember) try { sessionStorage.setItem(KEY, "1"); } catch {}
+    top();
+    if (focus) home.focus({preventScroll:true});
   }
-  function configure() {
-    document.documentElement.classList.toggle("motion-enabled", !reduced.matches);
-    if (reduced.matches) {
-      scene.removeAttribute("style");
-      if (link) { link.tabIndex = 0; link.style.pointerEvents = ""; }
-    } else schedule();
+  function show() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0; running = false; active = true;
+    gate.hidden = false;
+    gate.classList.remove("entrance-running");
+    html.classList.remove("entrance-entered", "entrance-bypass", "entrance-pending");
+    html.classList.add("entrance-active");
+    home.inert = true;
+    home.setAttribute("aria-hidden","true");
+    enter.removeAttribute("aria-disabled");
+    paint(0);
+    top();
+    enter.focus({preventScroll:true});
   }
-  window.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", schedule, { passive: true });
-  reduced.addEventListener?.("change", configure);
-  configure();
+  function start(e) {
+    e?.preventDefault();
+    if (!active || running) return;
+    if (motion.matches) { finish(); return; }
+    running = true;
+    gate.classList.add("entrance-running");
+    enter.setAttribute("aria-disabled", "true");
+    const startTime = performance.now();
+    const tick = now => {
+      if (!active || !running) return;
+      const p = clamp((now - startTime) / DURATION);
+      paint(p);
+      if (p >= 1) finish();
+      else frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+  enter.addEventListener("click",start);
+  skip.addEventListener("click",e => { e.preventDefault(); if(active)finish(); });
+  document.addEventListener("keydown",e => {
+    if(active && e.key === "Escape"){e.preventDefault();finish()}
+  });
+  motion.addEventListener?.("change",e=>{if(e.matches && running)finish()});
+  // The logo is now a home action, rather than a link back to the opening art.
+  const today = home.querySelector('.biblio-nav [data-view="room"]');
+  home.querySelector(".biblio-brand")?.addEventListener("click",e=>{e.preventDefault();today?.click();top()});
+  replay?.addEventListener("click",()=>{today?.click();show()});
+  let seen = false;
+  try { seen = sessionStorage.getItem(KEY) === "1"; } catch {}
+  if(seen || location.hash === "#fields")finish({focus:false,remember:false});
+  else show();
 })();
