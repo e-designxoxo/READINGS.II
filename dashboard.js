@@ -17,7 +17,7 @@
     {id:"finance",title:"Finance & Crises",ids:"E11 E20 E22 E27"},
     {id:"institutions",title:"Institutions & Development",ids:"E23 E24 E25 E28"},
     {id:"political",title:"Political Economy",ids:"E14 E15 E16 E18"},
-    {id:"ideologies",title:"Political Theory & Ideologies",ids:"E43 E44 E45 E46 E47"},
+    {id:"ideologies",title:"Political Theory & Ideologies",ids:"E43 E44 E45 E46 E47 E98 E99"},
     {id:"capital",title:"Capital & Taxation",ids:"E10 E30 E31 E32 E33"},
     {id:"law",title:"Law & Economics",ids:"E37"},
     {"id":"public-law","title":"Public International Law","ids":"E48 E49 E50 E51 E52 E53 E54 E55 E56 E57 E88 E90 E91 E97"},
@@ -46,7 +46,7 @@
     {id:"justice",name:"Law & Justice",short:"LAW & JUSTICE",color:"#816a9e",desc:"Public international law, rights, arbitration and conflict of laws.",domains:["public-law","human-rights","arbitration","conflicts"]}
   ];
   let atlasFamily=atlasFamilies[3],atlasSubject="public-law",activeMaterial="books",activeKeyword="";
-  const subjectDescriptions={thought:"The major schools of economic thought and the foundations of market analysis.",policy:"Fiscal and monetary policy, public economics and macroeconomic analysis.",finance:"Banking, financial markets, corporate finance and crises.",capital:"Wealth, capital, property, tax and inequality.",political:"The relationships between political power and economic systems.",ideologies:"Political traditions and the history of ideas.",institutions:"Institutions, development, growth and collective governance.",trade:"Trade theories, globalisation and economic policy.",law:"Economic analysis of legal rules and institutions.","wto-law":"Multilateral trade rules, market access and dispute settlement.","trade-contracts":"International sales, contractual principles and documentary instruments.","public-law":"Sources, treaties, State responsibility, sovereignty and international institutions.","human-rights":"Human rights, humanitarian law and international criminal justice.",arbitration:"International commercial arbitration, investment disputes and enforcement.",conflicts:"Applicable law, international jurisdiction and recognition of judgments."};
+  const subjectDescriptions={thought:"The major schools of economic thought and the foundations of market analysis.",policy:"Fiscal and monetary policy, public economics and macroeconomic analysis.",finance:"Banking, financial markets, corporate finance and crises.",capital:"Wealth, capital, property, tax and inequality.",political:"The relationships between political power and economic systems.",ideologies:"Political traditions, authority, legitimacy and the critical study of power.",institutions:"Institutions, development, growth and collective governance.",trade:"Trade theories, globalisation and economic policy.",law:"Economic analysis of legal rules and institutions.","wto-law":"Multilateral trade rules, market access and dispute settlement.","trade-contracts":"International sales, contractual principles and documentary instruments.","public-law":"Sources, treaties, State responsibility, sovereignty and international institutions.","human-rights":"Human rights, humanitarian law and international criminal justice.",arbitration:"International commercial arbitration, investment disputes and enforcement.",conflicts:"Applicable law, international jurisdiction and recognition of judgments."};
   const subjectBooks=id=>books.filter(b=>domainMatches(b,id));
   const materialCount=(list,m)=>m==="all"?list.length:list.filter(b=>materialOf(b)===m).length;
   function browseSubject(id,material="all",keyword=""){clearTimeout(searchDebounce);activeMaterial=material;activeKeyword=keyword;$("library-domain").value=id||"";$("library-status").value="";$("library-priority").value="";$("library-query").value="";libraryVisible=LIBRARY_BATCH;showView("library",true)}
@@ -467,6 +467,61 @@
     for(const s of state.sessions.slice(0,15)){const label=el("div","notebook-item"),d=new Date(s.date);label.append(el("strong","",(s.focusMode||s.mode[0].toUpperCase()+s.mode.slice(1))+" · "+Math.floor(s.seconds/60)+"m "+s.seconds%60+"s timed"),el("small","",[s.subject,s.environment,Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB")].filter(Boolean).join(" · ")));if(typeof s.summary==="string"&&s.summary.trim()){const summary=el("details","");summary.append(el("summary","","Previous session notes"),el("p","",s.summary));summary.lastChild.style.whiteSpace="pre-wrap";label.append(summary)}sessions.append(label)}
     if(!state.sessions.length)empty(sessions,"Start a focus timer to record a session.")
   }
+
+  /* Local PDF attachments: no upload, no personal file in the release or JSON backup. */
+  let localPDFDB=null,pdfGeneration=0;
+  const localPDFURLs=new Map();
+  function openPDFStore(){
+    if(!("indexedDB" in window))return Promise.reject(new Error("Local PDF storage unavailable"));
+    if(!localPDFDB)localPDFDB=new Promise((resolve,reject)=>{
+      const req=window.indexedDB.open("bibliothecae.documents.v1",1);
+      req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("pdfs"))req.result.createObjectStore("pdfs")};
+      req.onsuccess=()=>{req.result.onversionchange=()=>{req.result.close();localPDFDB=null};resolve(req.result)};
+      req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error("PDF storage is blocked"));
+    }).catch(err=>{localPDFDB=null;throw err});
+    return localPDFDB
+  }
+  async function pdfOperation(mode,operation){
+    const db=await openPDFStore();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("pdfs",mode),req=operation(tx.objectStore("pdfs"));
+      tx.oncomplete=()=>resolve(req.result);tx.onerror=()=>reject(tx.error||req.error);tx.onabort=()=>reject(tx.error||new Error("PDF operation cancelled"));
+    })
+  }
+  function forgetPDFURL(id){
+    const prior=localPDFURLs.get(id);if(prior){localPDFURLs.delete(id);setTimeout(()=>URL.revokeObjectURL(prior),60000)}
+  }
+  async function refreshLocalPDF(id,message=""){
+    const generation=++pdfGeneration,section=$("detail-local-pdf"),link=$("local-pdf-open"),remove=$("local-pdf-remove"),status=$("local-pdf-status"),pick=$("local-pdf-file");
+    section.hidden=!id;link.hidden=true;link.removeAttribute("href");remove.hidden=true;pick.value="";pick.disabled=!id;status.textContent="";
+    if(!id)return;
+    try{
+      const cached=await pdfOperation("readonly",store=>store.get(id));
+      if(generation!==pdfGeneration||activeDetail!==id)return;
+      if(cached?.blob instanceof Blob){
+        if(!localPDFURLs.has(id))localPDFURLs.set(id,URL.createObjectURL(cached.blob));
+        link.href=localPDFURLs.get(id);link.hidden=false;remove.hidden=false;status.textContent=message||("Attached: "+cached.name+" · "+(cached.blob.size/1048576).toFixed(1)+" MB");
+      }else status.textContent=message||"No PDF attached.";
+    }catch{if(generation===pdfGeneration){status.textContent="Local storage unavailable here. Open an authorised source or use the deployed site.";pick.disabled=true}}
+  }
+  $("local-pdf-file").addEventListener("change",async()=>{
+    const id=activeDetail,file=$("local-pdf-file").files?.[0],generation=pdfGeneration;
+    if(!validBook(id)||materialOf(bookById.get(id))!=="books"||!file)return;
+    const status=$("local-pdf-status"),pick=$("local-pdf-file");pick.disabled=true;
+    try{
+      if(file.size>50*1024*1024||file.size<5||await file.slice(0,5).text()!=="%PDF-")throw new Error("Choose a valid PDF up to 50 MB.");
+      await pdfOperation("readwrite",store=>store.put({name:file.name,blob:new Blob([file],{type:"application/pdf"})},id));
+      forgetPDFURL(id);
+      if(generation!==pdfGeneration||activeDetail!==id)return;
+      await refreshLocalPDF(id,"PDF attached on this device.");
+    }catch(err){if(generation===pdfGeneration){status.textContent=err.message==="Choose a valid PDF up to 50 MB."?err.message:"Could not save this PDF. Check storage permissions or available space.";pick.disabled=false;pick.value=""}}
+  });
+  $("local-pdf-remove").addEventListener("click",async()=>{
+    const id=activeDetail,generation=pdfGeneration;if(!validBook(id))return;
+    try{await pdfOperation("readwrite",store=>store.delete(id));forgetPDFURL(id);if(generation===pdfGeneration&&activeDetail===id)await refreshLocalPDF(id,"Local attachment removed.");}
+    catch{if(generation===pdfGeneration)$("local-pdf-status").textContent="Could not remove the attachment."}
+  });
+
   function showDialog(key,title,author,domain,plan,isBook){
     const dialog=$("reading-dialog");
     if(!dialog.open)previousActive=document.activeElement;
@@ -477,7 +532,7 @@
     $("detail-cover").hidden=!hasCover;$("detail-cover").replaceChildren();
     $("detail-scope-label").hidden=!isBook;
     if(hasCover)$("detail-cover").append(bookCover(bookById.get(key)));
-    dialog.dataset.material=isBook?materialOf(bookById.get(key)):"debate";$("detail-connections").hidden=true;
+    dialog.dataset.material=isBook?materialOf(bookById.get(key)):"debate";$("detail-connections").hidden=true;refreshLocalPDF(hasCover?key:null);
     dialog.setAttribute("data-book",String(isBook));
     $("detail-sources").hidden=true;$("detail-source-list").replaceChildren();$("af-first-source").hidden=true;$("af-first-source").removeAttribute("href");
     if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","")}
@@ -508,7 +563,7 @@
     $("detail-sources").hidden=!target.children.length;
     if(target.firstElementChild){const primary=$("af-first-source");primary.href=target.firstElementChild.href;primary.hidden=false;primary.textContent=(b.notice||/notice|édition|catalogue|abonnement/i.test(first?.access||"")?"Open reference":"Open source")+" ↗"}
     const keys=topicsById.get(id)||[];$("detail-connections").hidden=!keys.length;$("detail-keywords").replaceChildren(...keys.map(k=>topicButton(k,()=>{closeDetail();browseSubject("","all",k)})));
-    const candidates=books.filter(x=>x.id!==id).map(x=>({b:x,common:(topicsById.get(x.id)||[]).filter(k=>keys.includes(k))})).filter(x=>x.common.length).sort((a,b)=>b.common.length-a.common.length);const selected=[];
+    const candidates=books.filter(x=>x.id!==id).map(x=>({b:x,common:(topicsById.get(x.id)||[]).filter(k=>keys.includes(k))})).filter(x=>x.common.length).sort((a,b)=>((id==="E98"&&b.b.id==="E99")||(id==="E99"&&b.b.id==="E98")?1:0)-((id==="E98"&&a.b.id==="E99")||(id==="E99"&&a.b.id==="E98")?1:0)||b.common.length-a.common.length);const selected=[];
     for(const m of ["books","texts","references"]){const match=candidates.filter(x=>materialOf(x.b)===m).slice(0,2);selected.push(...match)}
     $("detail-related").replaceChildren(...selected.map(x=>{const btn=makeButton("",()=>openBook(x.b.id),"atlas-related");btn.append(el("span","atlas-related-kind",materialLabels[materialOf(x.b)]),el("strong","",x.b.title),el("small","",x.b.author+" · "+x.common[0]));return btn}));
   }

@@ -2354,3 +2354,67 @@ READING_DATA.sources.push(...[
     "url": "https://treaties.un.org/pages/ViewDetailsIII.aspx?chapter=21&clang=_fr&mtdsg_no=XXI-6&src=IND"
   }
 ]);
+
+/* Reviewed reading additions — stable IDs, December 2026. */
+READING_DATA.books.push(...[
+  {
+    "id": "E98",
+    "domain": "P",
+    "priority": 1,
+    "author": "Jean-Jacques Rousseau",
+    "title": "Du contrat social",
+    "date": "1762",
+    "reading": "Texte intégral, livres I–IV. Priorité : I, ch. 6–8 ; II, ch. 1–6 ; III, ch. 1–2 ; IV, ch. 1–2. Distinguer pacte social, volonté générale, souveraineté, liberté civile et gouvernement."
+  },
+  {
+    "id": "E99",
+    "domain": "P",
+    "priority": 3,
+    "author": "Robert Greene",
+    "title": "The 48 Laws of Power",
+    "date": "1998",
+    "notice": true,
+    "reading": "Lecture complémentaire critique (EN). Préface, puis les 48 lois ; analyser les exemples historiques, distinguer récit et preuve, confronter pouvoir, légitimité et éthique. Essai de stratégie populaire, non manuel universitaire ni source juridique."
+  }
+]);
+READING_DATA.sources.push(...[
+  {
+    "id": "A89",
+    "domain": "P",
+    "type": "Texte intégral",
+    "author": "Jean-Jacques Rousseau",
+    "title": "Du contrat social — édition de 1762, texte intégral",
+    "date": "1762",
+    "related": "E98",
+    "access": "Texte intégral libre · FR · Wikisource",
+    "usage": "Lire la transcription de l’édition Marc Michel Rey, Amsterdam (1762).",
+    "caution": "Transcription du texte historique, distincte du fichier mozambook 2001.",
+    "url": "https://fr.wikisource.org/wiki/Du_contrat_social/%C3%89dition_1762/Texte_entier"
+  },
+  {
+    "id": "A90",
+    "domain": "P",
+    "type": "Notice bibliographique",
+    "author": "Bibliothèque nationale de France",
+    "title": "Du contract social — notice de l’édition de 1762",
+    "date": "1762",
+    "related": "E98",
+    "access": "Catalogue BnF · FR",
+    "usage": "Vérifier l’édition originale et son identification bibliographique.",
+    "caution": "Le PDF fourni est une remise en page de 2001 (171 pages), non un fac-similé original. Les quatre livres et 48 chapitres sont présents ; aucune collation ligne à ligne.",
+    "url": "https://catalogue.bnf.fr/ark%3A/12148/cb32588839b"
+  },
+  {
+    "id": "A91",
+    "domain": "P",
+    "type": "Notice éditeur",
+    "author": "Penguin Random House",
+    "title": "The 48 Laws of Power — Penguin eBook",
+    "date": "1998",
+    "related": "E99",
+    "access": "Notice éditeur · EN · eISBN 9781101042458",
+    "usage": "Identifier et obtenir une édition autorisée.",
+    "caution": "Le PDF fourni (454 pages) contient les 48 lois, bibliographie et index ; conversion Calibre et provenance non certifiée. Notice, pas un PDF libre.",
+    "url": "https://www.penguinrandomhouse.com/books/330912/the-48-laws-of-power-by-robert-greene/9781101042458/"
+  }
+]);

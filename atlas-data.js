@@ -169,7 +169,8 @@ const ATLAS_TOPICS = {
       "E32",
       "E37",
       "E68",
-      "E87"
+      "E87",
+      "E98"
     ],
     "aliases": "propriété institutions"
   },
@@ -192,7 +193,8 @@ const ATLAS_TOPICS = {
       "E61",
       "E88",
       "E90",
-      "E91"
+      "E91",
+      "E98"
     ],
     "aliases": "droits libertés"
   },
@@ -206,7 +208,8 @@ const ATLAS_TOPICS = {
       "E44",
       "E45",
       "E46",
-      "E47"
+      "E47",
+      "E98"
     ],
     "aliases": "idéologies politiques"
   },
@@ -243,7 +246,8 @@ const ATLAS_TOPICS = {
       "E90",
       "E91",
       "E93",
-      "E97"
+      "E97",
+      "E98"
     ],
     "aliases": "souveraineté compétence juridiction"
   },
@@ -454,5 +458,25 @@ const ATLAS_TOPICS = {
       "E94"
     ],
     "aliases": "autonomie contractuelle liberté contractuelle"
+  },
+  "Legitimacy & political authority": {
+    "ids": [
+      "E43",
+      "E45",
+      "E46",
+      "E47",
+      "E48",
+      "E98"
+    ],
+    "aliases": "légitimité autorité politique volonté générale contrat social souveraineté consentement"
+  },
+  "Power & political strategy": {
+    "ids": [
+      "E46",
+      "E47",
+      "E98",
+      "E99"
+    ],
+    "aliases": "pouvoir stratégie politique influence rhétorique éthique power strategy manipulation comparaison critique"
   }
 };

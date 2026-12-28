@@ -21,12 +21,12 @@
   <link rel="stylesheet" href="hero.css?v=release-20261226">
   <script defer src="hero.js?v=study-20261227"></script>
   <link rel="stylesheet" href="dashboard.css?v=study-20261227">
-  <script defer src="data.js?v=study-20261227"></script>
+  <script defer src="data.js?v=verified-books-20261228"></script>
   <link rel="stylesheet" href="deep-focus.css?v=study-20261227">
   <script defer src="deep-focus.js?v=study-20261227"></script>
-  <link rel="stylesheet" href="atlas.css?v=atlas-20261228">
-  <script defer src="atlas-data.js?v=atlas-20261228"></script>
-  <script defer src="dashboard.js?v=atlas-20261228"></script>
+  <link rel="stylesheet" href="atlas.css?v=verified-books-20261228">
+  <script defer src="atlas-data.js?v=verified-books-20261228"></script>
+  <script defer src="dashboard.js?v=verified-books-20261228"></script>
 </head>
 <body>
   <main>
@@ -193,6 +193,16 @@
                 <p id="cover-edit-status" class="cover-edit-status" role="status">Saved on this device.</p>
               </div>
             </div>
+          </section>
+          <section id="detail-local-pdf" class="detail-section" hidden>
+            <h3>Your reading copy</h3>
+            <p class="note-hint">Attach a PDF you have permission to use. It stays in this browser on this device and is not included in the notebook backup.</p>
+            <div class="detail-controls local-pdf-actions">
+              <a class="biblio-button primary" id="local-pdf-open" target="_blank" rel="noopener noreferrer" hidden>Open attached PDF ↗</a>
+              <label class="cover-upload biblio-button subtle" for="local-pdf-file">Attach / replace PDF <span aria-hidden="true">↑</span><input id="local-pdf-file" type="file" accept="application/pdf,.pdf"></label>
+              <button type="button" class="text-button" id="local-pdf-remove" hidden>Remove attachment</button>
+            </div>
+            <p id="local-pdf-status" class="note-hint" role="status" aria-live="polite"></p>
           </section>
           <section id="detail-sources" class="detail-section" hidden><h3>Sources &amp; references</h3><div id="detail-source-list"></div></section>
           <section id="detail-connections" class="detail-section" hidden><h3>Study connections</h3><p class="note-hint">Explore shared subjects and concepts. These are thematic connections, not verified citations.</p><div id="detail-keywords" class="atlas-tag-list"></div><div id="detail-related" class="atlas-related-list"></div></section>
