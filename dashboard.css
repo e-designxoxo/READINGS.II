@@ -299,6 +299,7 @@
 .shelf-cover[data-cover-theme=sage]{--cover-bg:#38564a;--cover-ink:#fff1df;--cover-accent:#b9c9ae}
 .shelf-cover[data-cover-theme=ivory]{--cover-bg:#eee1c5;--cover-ink:#20364a;--cover-accent:#967752}
 .shelf-cover[data-cover-theme=wine]{--cover-bg:#713d48;--cover-ink:#fff0d6;--cover-accent:#d6b3a5}
+.shelf-cover[data-cover-theme=rouge]{--cover-bg:#a52e38;--cover-ink:#fff1dc;--cover-accent:#e8c58a}
 .shelf-cover[data-cover-theme=cobalt]{--cover-bg:#236ba3;--cover-ink:#f6f2e7;--cover-accent:#b3d3ee}
 .shelf-cover[data-cover-theme=plum]{--cover-bg:#4d3e67;--cover-ink:#fff0d6;--cover-accent:#c7afd8}
 .shelf-cover[data-cover-theme]:not([data-cover-theme=ivory]) .shelf-cover-art{mix-blend-mode:normal}
@@ -332,3 +333,5 @@
 .domain-link[data-domain=legal-doctrine]{--tile-bg:#e7e2d5;--tile-ink:#5f5545}
 .shelf-cover[data-cover-domain=legal-reference]{--cover-bg:#596876;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
 .domain-link[data-domain=legal-reference]{--tile-bg:#dfe6e9;--tile-ink:#4f6270}
+/* Explicit cover palettes take precedence over every discipline palette. */
+.shelf-cover[data-cover-theme=rouge][data-cover-domain]{--cover-bg:#a52e38;--cover-ink:#fff1dc;--cover-accent:#e8c58a}

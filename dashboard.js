@@ -238,7 +238,7 @@
   // Custom covers are independently persisted by book ID. Image bytes stay on
   // this device, not GitHub or any external image service.
   const COVER_KEY="bibliothecae.covers.v1";
-  const themes=["auto","navy","sage","ivory","wine","cobalt","plum"];
+  const themes=["auto","navy","sage","ivory","wine","cobalt","plum","rouge"];
   const maxCoverLength=1200000;
   let coverDB=null,coverMap=new Map(),coverDraft=null,coverBook=null,coverBusy=false,coverEpoch=0;
   const bound=(v,min,max,fallback)=>Number.isFinite(Number(v))?Math.min(max,Math.max(min,Number(v))):fallback;
@@ -493,7 +493,50 @@
     const prior=localPDFURLs.get(id);if(prior){localPDFURLs.delete(id);setTimeout(()=>URL.revokeObjectURL(prior),60000)}
   }
   function readingEditions(id){return typeof READING_EDITIONS!=="undefined"?(READING_EDITIONS[id]||[]):[]}
-  function selectedEdition(id){return editionSelections.get(id)||readingEditions(id)[0]?.id||"personal"}
+  const smithPreferenceKey="bibliothecae.smith-edition.v2";
+  const smithRecoveryKey="bibliothecae.smith-complete-recovered.v1";
+  function storedSmithEdition(){try{return localStorage.getItem(smithPreferenceKey)}catch{return null}}
+  function selectedEdition(id){
+    const choices=readingEditions(id),stored=id==="E04"?storedSmithEdition():null;
+    return editionSelections.get(id)||(stored&&[...choices.map(x=>x.id),"personal"].includes(stored)?stored:null)||(id==="E04"&&choices.some(x=>x.id==="elecbook")?"elecbook":choices[0]?.id)||"personal";
+  }
+  function chooseEdition(id,edition){
+    editionSelections.set(id,edition);
+    if(id==="E04")try{localStorage.setItem(smithPreferenceKey,edition)}catch{}
+  }
+  function markSmithRecovery(){try{localStorage.setItem(smithRecoveryKey,"1")}catch{}}
+  function smithRecoveryAttempted(){try{return localStorage.getItem(smithRecoveryKey)==="1"}catch{return false}}
+  // Only recover a previously misfiled copy if it is byte-for-byte identical
+  // to the supplied complete ElecBook PDF. Never guess its edition from a filename.
+  async function exactSmithCopy(cached){
+    if(!(cached?.blob instanceof Blob)||cached.blob.size!==4262287||!globalThis.crypto?.subtle)return false;
+    try{const hash=await crypto.subtle.digest("SHA-256",await cached.blob.arrayBuffer());return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,"0")).join("")==="06be92057d38c88fdb2f7d98c68fbdbc8264e6a983f16453ffe98bcba6d31c29"}catch{return false}
+  }
+  async function recoverSmithCopy(){
+    if(smithRecoveryAttempted())return null;
+    const dest="E04::elecbook";
+    for(const key of ["E04::cannan-v1","E04::cannan-v2","E04"]){
+      const cached=await pdfOperation("readonly",store=>store.get(key));
+      if(!await exactSmithCopy(cached))continue;
+      try{await pdfOperation("readwrite",store=>store.add(cached,dest));markSmithRecovery();return cached}
+      catch{return await pdfOperation("readonly",store=>store.get(dest))}
+    }
+    return null;
+  }
+  function updateEditionAccess(id,attachedURL=null){
+    if(!readingEditions(id).length)return;
+    const entry=readingEditions(id).find(e=>e.id===selectedEdition(id));
+    const url=attachedURL||entry?.url||null;
+    const note=$("edition-source-note");
+    for(const link of [$("edition-source"),$("af-first-source")]){
+      link.hidden=!url;link.removeAttribute("href");
+      if(url){
+        link.href=url;
+        link.textContent=entry?.id==="elecbook"?"Open complete PDF ↗":attachedURL?"Open attached PDF ↗":(entry?.action||"Open PDF")+" ↗";
+      }
+    }
+    note.textContent=attachedURL?(entry?.id==="elecbook"?"Complete edition · Opens directly from your private PDF.":"Opens your attached PDF on this device."):entry?.notice||"Existing PDF attachments are preserved here.";
+  }
   function attachmentKey(id){const edition=selectedEdition(id);return edition==="personal"?id:id+"::"+edition}
   function renderEditionPicker(id){
     const choices=readingEditions(id),panel=$("edition-picker");panel.hidden=!choices.length;
@@ -501,12 +544,10 @@
     if(!choices.length)return;
     const picked=selectedEdition(id);
     for(const entry of [...choices,{id:"personal",title:"Personal / previous copy",badge:"Private attachment",detail:"Your previous PDF, or a different edition."}]){
-      const button=makeButton("",()=>{editionSelections.set(id,entry.id);renderEditionPicker(id);refreshLocalPDF(id);$("edition-options").querySelector('[data-edition="'+entry.id+'"]')?.focus({preventScroll:true})},"edition-choice");
+      const button=makeButton("",()=>{chooseEdition(id,entry.id);renderEditionPicker(id);refreshLocalPDF(id);$("edition-options").querySelector('[data-edition="'+entry.id+'"]')?.focus({preventScroll:true})},"edition-choice");
       button.dataset.edition=entry.id;button.setAttribute("aria-pressed",String(entry.id===picked));button.append(el("span","edition-badge",entry.badge),el("strong","",entry.title),el("small","",entry.detail));$("edition-options").append(button);
     }
-    const current=choices.find(e=>e.id===picked),link=$("edition-source");
-    link.hidden=!current;link.removeAttribute("href");if(current){link.href=current.url;link.textContent=current.action+" ↗"}
-    $("edition-source-note").textContent=current?.notice||"Existing PDF attachments are preserved here.";
+    const current=choices.find(e=>e.id===picked);updateEditionAccess(id);
     $("edition-attach-heading").textContent=current?"Private reading copy · "+current.title:"Private reading copy";
   }
   async function refreshLocalPDF(id,message=""){
@@ -514,13 +555,22 @@
     const section=$("detail-local-pdf"),link=$("local-pdf-open"),remove=$("local-pdf-remove"),status=$("local-pdf-status"),pick=$("local-pdf-file");
     section.hidden=!id;link.hidden=true;link.removeAttribute("href");remove.hidden=true;pick.value="";pick.disabled=!id;status.textContent="";
     if(!id)return;
+    if(readingEditions(id).length)updateEditionAccess(id);
     try{
-      const cached=await pdfOperation("readonly",store=>store.get(key));
+      let cached=await pdfOperation("readonly",store=>store.get(key)),recovered=false;
+      if(generation!==pdfGeneration||activeDetail!==id)return;
+      if(key==="E04::elecbook"&&!cached){cached=await recoverSmithCopy();recovered=!!cached}
+      // A verified complete PDF previously filed under a Cannan volume must
+      // not be presented as that scholarly volume. The original blob remains.
+      const misfiled=id==="E04"&&key.startsWith("E04::cannan-")&&await exactSmithCopy(cached);
       if(generation!==pdfGeneration||activeDetail!==id)return;
       if(cached?.blob instanceof Blob){
         if(!localPDFURLs.has(key))localPDFURLs.set(key,URL.createObjectURL(cached.blob));
-        link.href=localPDFURLs.get(key);link.hidden=false;remove.hidden=false;status.textContent=message||("Attached: "+cached.name+" · "+(cached.blob.size/1048576).toFixed(1)+" MB");
-      }else status.textContent=message||"No PDF attached.";
+        link.href=localPDFURLs.get(key);link.hidden=false;remove.hidden=false;
+        status.textContent=message||(recovered?"Complete PDF recovered from another edition. Your original attachment was kept.":("Attached: "+cached.name+" · "+(cached.blob.size/1048576).toFixed(1)+" MB"));
+        if(misfiled){link.hidden=true;link.removeAttribute("href");status.textContent="This attachment matches the complete ElecBook edition, not the Cannan volume. Select Complete to read it. The Cannan source remains available.";}
+        if(readingEditions(id).length)updateEditionAccess(id,misfiled?null:localPDFURLs.get(key));
+      }else status.textContent=message||(key==="E04::elecbook"?"Attach your complete ElecBook PDF once to read it directly.":"No PDF attached.");
     }catch{if(generation===pdfGeneration){status.textContent="Local storage unavailable here. Open an authorised source or use the deployed site.";pick.disabled=true}}
   }
   $("local-pdf-file").addEventListener("change",async()=>{
@@ -537,7 +587,7 @@
   });
   $("local-pdf-remove").addEventListener("click",async()=>{
     const id=activeDetail,key=localPDFKey,generation=pdfGeneration;if(!validBook(id)||!key)return;
-    try{await pdfOperation("readwrite",store=>store.delete(key));forgetPDFURL(key);if(generation===pdfGeneration&&activeDetail===id)await refreshLocalPDF(id,"Local attachment removed.");}
+    try{await pdfOperation("readwrite",store=>store.delete(key));if(key==="E04::elecbook")markSmithRecovery();forgetPDFURL(key);if(generation===pdfGeneration&&activeDetail===id)await refreshLocalPDF(id,"Local attachment removed.");}
     catch{if(generation===pdfGeneration)$("local-pdf-status").textContent="Could not remove the attachment."}
   });
 
@@ -575,13 +625,14 @@
     if(access){const [label,url,provider]=access;linked.unshift({title:provider,access:label,url,caution:""})}
     let first=null;const seenURLs=new Set();
     for(const source of linked){
+      if(source.localOnly)continue;
       let url;try{url=new URL(source.url)}catch{continue}
       if(!["http:","https:"].includes(url.protocol)||seenURLs.has(url.href))continue;seenURLs.add(url.href);if(!first)first=source;
       const a=el("a","source-link",source.title+" ↗");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.append(el("small","",[source.access,source.caution].filter(Boolean).join(" · ")));target.append(a)
     }
     $("detail-sources").hidden=!target.children.length;
     if(target.firstElementChild){const primary=$("af-first-source");primary.href=target.firstElementChild.href;primary.hidden=false;primary.textContent=(b.notice||/notice|édition|catalogue|abonnement/i.test(first?.access||"")?"Open reference":"Open source")+" ↗"}
-    if(readingEditions(id).length){const preferred=readingEditions(id)[0];const primary=$("af-first-source");primary.href=preferred.url;primary.hidden=false;primary.textContent="Cannan I · PDF ↗"}
+    if(readingEditions(id).length)updateEditionAccess(id);
     const keys=topicsById.get(id)||[];$("detail-connections").hidden=!keys.length;$("detail-keywords").replaceChildren(...keys.map(k=>topicButton(k,()=>{closeDetail();browseSubject("","all",k)})));
     const candidates=books.filter(x=>x.id!==id).map(x=>({b:x,common:(topicsById.get(x.id)||[]).filter(k=>keys.includes(k))})).filter(x=>x.common.length).sort((a,b)=>((id==="E98"&&b.b.id==="E99")||(id==="E99"&&b.b.id==="E98")?1:0)-((id==="E98"&&a.b.id==="E99")||(id==="E99"&&a.b.id==="E98")?1:0)||b.common.length-a.common.length);const selected=[];
     for(const m of ["books","texts","references"]){const match=candidates.filter(x=>materialOf(x.b)===m).slice(0,2);selected.push(...match)}

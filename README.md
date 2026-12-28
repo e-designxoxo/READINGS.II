@@ -25,7 +25,7 @@ Site: https://e-designxoxo.github.io/READINGS.II/
 
 ## Wealth of Nations editions (E04)
 
-One work, one progress record, three selectable source editions. The direct text-based Cannan PDF downloads are linked from the original Online Library of Liberty collection: Volume I includes Books I–III and IV chapters I–III (462 PDF pages); Volume II includes IV chapters IV–IX and Book V (400 PDF pages). The ElecBook 1998 Scribd file lists 1,282 pages and the full five-book text, with the original conclusion visible; the downloadable file has not been independently checked. Scribd access may require a subscription or account.
+One work, one progress record, three selectable editions. Cannan I and II retain their original scholarly PDF sources. The default complete edition now opens the user's private attached PDF, not an external reading platform. The supplied ElecBook Classics 1998 PDF has 1,282 pages, linked contents, all five books and the conclusion; its copyright page limits use to individuals. It is not included in the repository or release. Attach it in the Complete edition if it is not already on this device. If the identical supplied PDF is stored under Cannan I, Cannan II or the previous personal copy, the app verifies its SHA-256 digest and copies it into the Complete slot automatically, without deleting the original. Other files are never moved or relabelled. The chosen edition persists on this device; source buttons follow the current edition. Private attachments always remain in IndexedDB.
 
 No third-party PDF files are bundled. Access them with the source buttons; you may attach your own authorized downloaded copy to each edition independently. Choose Personal / previous copy to access the original E04 local attachment without losing it. The PDF blobs remain in device storage and are not in the Notebook backup. Other books retain their original attachment behavior and storage IDs.
 
@@ -36,3 +36,7 @@ Stable reading IDs and existing local storage keys are preserved. Keep using the
 ## Verification
 
 JavaScript syntax, catalogue and source integrity, local static asset references, simulated Atlas selection, both library presentations, filters, progress checkboxes and existing Focus state transitions were checked. No full live browser or deployment test has been performed; verify layout and performance on your devices after upload.
+
+
+## Final cover & reading polish
+Rouge impérial is a new red-and-gold original cover palette. Existing saved covers and reading IDs are unchanged. Only the root index.html, dashboard.js, dashboard.css, atlas.css, data.js and README.md need to be replaced; all other existing files stay in place.

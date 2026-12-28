@@ -2447,10 +2447,11 @@ const READING_EDITIONS = {
       "title": "ElecBook Classics · Complete",
       "badge": "Single-volume reading edition",
       "detail": "1998 · 1,282 pages · Books I–V in one file",
-      "action": "Open on Scribd",
-      "url": "https://www.scribd.com/document/394007249/Adam-Smith-The-Wealth-of-Nations-pdf",
-      "provider": "Scribd · ElecBook Classics",
-      "notice": "Public preview contains the ending; downloaded file not independently verified. Scribd access may require an account."
+      "action": "Open complete PDF",
+      "url": null,
+      "localOnly": true,
+      "provider": "ElecBook Classics · personal PDF",
+      "notice": "Verified supplied edition: 1,282 PDF pages, Books I–V and the conclusion. Attach your personal copy to read directly."
     }
   ]
 };
@@ -2489,9 +2490,10 @@ READING_DATA.sources.push(...[
     "title": "ElecBook Classics · Complete",
     "date": "1998",
     "related": "E04",
-    "access": "Scribd · ElecBook Classics · 1998 · 1,282 pages · Books I–V in one file",
+    "access": "ElecBook Classics · 1998 · 1,282 pages · Books I–V · personal PDF",
     "usage": "Single-volume reading edition",
-    "caution": "Public preview contains the ending; downloaded file not independently verified. Scribd access may require an account.",
-    "url": "https://www.scribd.com/document/394007249/Adam-Smith-The-Wealth-of-Nations-pdf"
+    "caution": "Verified supplied copy; individual use only. Open the complete edition from your local attachment.",
+    "url": null,
+    "localOnly": true
   }
 ]);
