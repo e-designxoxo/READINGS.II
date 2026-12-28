@@ -1,55 +1,26 @@
-# Bibliothecae — READINGS.II
+# Bibliothecae — READINGS.II — Atlas & Study Register
 
-Consolidated release — 26 December 2026.
+28 December 2026
 
-**Site:** https://e-designxoxo.github.io/READINGS.II/
+Site: https://e-designxoxo.github.io/READINGS.II/
 
-## Deployment
+## Install
 
-This is a static website. In repository Settings → Pages, publish from the branch
-`main`, folder `/(root)` (or keep the already working Pages configuration if it
-publishes the same static root). No Bun, npm, Vite, external framework or build
-step is required for this version.
+1. Export a research backup from Notebook on your existing website.
+2. Extract this archive. Upload its contents, including the assets directory, into the existing repository root. Replace matching filenames; keep unrelated files, any extra covers or assets you added, and existing deployment settings. Do not upload the ZIP itself or a nested parent folder. Keep the existing `.nojekyll` if the upload interface hides it.
+3. GitHub Pages serves the existing branch and root; no npm, build command or server required. Commit the upload, wait for Pages deployment and reload the site (hard refresh if needed).
 
-Extract the release ZIP, open its contents and upload the individual files and
-the `assets` folder into the repository root. Do not upload the ZIP itself or
-nest the whole release in a new directory. Replace the existing files with
-matching paths. Keep unrelated legacy files and existing deployment settings.
+## New release
 
-## Active files
+- 97 readings (57 books, 37 legal instruments or archival texts, 3 research repositories). Original 88 source records, direct book access map, reading plans and IDs retained. Sources and study connections are distinct; 32 curated concepts support French and English search. Bibliographic notices are not free full-text editions; some resources may require subscription, institutional access or purchase. The Utrecht archive is partial. Verify legal status, amendments and dates when necessary.
+- Disciplines in the navigation. Four academic families, 15 subjects, gently animated orb, original discipline tiles on Today. Legal doctrine is organised by its actual subject and document type, not a separate discipline; secondary subject links are supported without duplicating readings. Former doctrine/repository profile preferences still work.
+- Covers and List presentations in the same Library. Covers are default; the last chosen view is remembered on the device. List rows are grouped by discipline and material, display the existing priority and targeted reading, support clickable completion checkboxes and open the same fiche by title. Both presentations share material, discipline, completion, priority and concept filters. Search title, author, E-ID and keywords; Reset filters leaves the current material and presentation intact. Incremental rendering limits initial load to 24 readings and supports Show more readings.
+- Four optional immersive environments: Scriptorium, Clarity, Nocturne and Solitude. Focus settings, timer, notes, saved readings, notebook, debate questions, customised book covers and the optimised scenery retained. Cover customisation is available for books; instruments and repositories have document/index presentations rather than artificial book jackets. The same completion state and notes are shared across Library views.
 
-- `index.html`: entrance, homepage, navigation, library, fiches, cover editor, notebook and debates.
-- `hero.css`, `hero.js`: cinematic entrance, click-driven transition, reduced-motion support and replay.
-- `dashboard.css`, `dashboard.js`: appearance and application logic.
-- `data.js`: reading collection (47 works, including Political Theory & Ideologies, 12 debate questions, associated sources).
-- `assets/`: illustrations, engraving textures, paper texture, local fonts and their licenses.
-- `.nojekyll`: serves static files unchanged.
-- `sw.js`: retires a previous service worker for this application; no new offline worker is registered.
+## Storage and backup
 
-## Personal data
+Stable reading IDs and existing local storage keys are preserved. Keep using the same GitHub Pages origin; cover images, notes, completion and sessions are stored on your device. Export the backup before updating or moving devices. If you have made manual code or catalogue changes, merge those rather than overwriting them. The downloadable preview is standalone and uses a separate storage origin; do your actual studying on the deployed website.
 
-Reading progress, names, notes, saved items and focus sessions are stored in the
-browser. Personal cover images use IndexedDB where supported and a local storage
-fallback. Use Notebook → Export research backup before switching devices or
-clearing browser storage. Backup import merges records and retains existing
-notes and covers. Personal images are not published to GitHub automatically.
+## Verification
 
-If you have already added books manually to data.js or changed domainDefs in
-dashboard.js, preserve those changes when updating the catalogue.
-
-## Custom covers and new entries
-
-Open a book in Library, choose Customise cover, edit and save. No repository
-edit is needed for individual covers. To add a new book at this release, add an
-object with a unique ID to the books array in data.js and add the ID to the
-appropriate domainDefs entry in dashboard.js. An in-app new-book form is not
-yet implemented.
-
-## Adjusting the entrance
-
-Change DURATION in hero.js to calibrate the transition speed (milliseconds).
-Swap the hero image in index.html between assets/histoire2.webp (current) and
-assets/histoire.webp (previous). The two original files are included. Version
-query strings on the CSS/JS links can be changed when publishing a later update.
-
-Fonts: Cormorant and Manrope, supplied under the included SIL OFL licenses.
+JavaScript syntax, catalogue and source integrity, local static asset references, simulated Atlas selection, both library presentations, filters, progress checkboxes and existing Focus state transitions were checked. No full live browser or deployment test has been performed; verify layout and performance on your devices after upload.

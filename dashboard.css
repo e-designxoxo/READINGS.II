@@ -313,3 +313,22 @@
 /* Political theory collection — indigo, ivory and warm brass. */
 .domain-link[data-domain=ideologies]{--tile-bg:#dbe0ef;--tile-ink:#40517b}
 .shelf-cover[data-cover-domain=ideologies]{--cover-bg:#25375b;--cover-ink:#fff5da;--cover-accent:#d5b67b;--cover-img:url(assets/histoire2.webp);--cover-pos:50% 40%}
+
+/* Study release: subject-bound book colours and batched catalogue. */
+.library-load-row{display:flex;justify-content:center;margin:24px auto 10px}.library-load-row button[hidden]{display:none!important}.shelf-kind{font-size:11px;font-weight:650;line-height:1.35;color:inherit;opacity:.76}.shelf-kind:empty{display:none}
+.shelf-cover[data-cover-domain=public-law]{--cover-bg:#364b6a;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=public-law]{--tile-bg:#e3e7ed;--tile-ink:#334b6b}
+.shelf-cover[data-cover-domain=human-rights]{--cover-bg:#795145;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=human-rights]{--tile-bg:#eddfd9;--tile-ink:#774b40}
+.shelf-cover[data-cover-domain=wto-law]{--cover-bg:#376766;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=wto-law]{--tile-bg:#dbe9e5;--tile-ink:#315f5b}
+.shelf-cover[data-cover-domain=trade-contracts]{--cover-bg:#826442;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=trade-contracts]{--tile-bg:#eee4ce;--tile-ink:#795b35}
+.shelf-cover[data-cover-domain=arbitration]{--cover-bg:#654c69;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=arbitration]{--tile-bg:#e8dfea;--tile-ink:#604768}
+.shelf-cover[data-cover-domain=conflicts]{--cover-bg:#426052;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=conflicts]{--tile-bg:#dfe7dd;--tile-ink:#39584b}
+.shelf-cover[data-cover-domain=legal-doctrine]{--cover-bg:#504a3e;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=legal-doctrine]{--tile-bg:#e7e2d5;--tile-ink:#5f5545}
+.shelf-cover[data-cover-domain=legal-reference]{--cover-bg:#596876;--cover-ink:#fff1d6;--cover-accent:#d9c098;--cover-img:url(assets/engraving-detail-left.webp);--cover-pos:50% 40%}
+.domain-link[data-domain=legal-reference]{--tile-bg:#dfe6e9;--tile-ink:#4f6270}

@@ -8,6 +8,8 @@
   if(!root || typeof READING_DATA==="undefined")return;
   const {books=[],sources=[],controversies=[]}=READING_DATA;
   const bookById=new Map(books.map(b=>[b.id,b]));
+  const sourcesByBook=new Map();
+  for(const source of sources)for(const id of String(source.related||"").match(/E\d+/g)||[]){if(!sourcesByBook.has(id))sourcesByBook.set(id,[]);sourcesByBook.get(id).push(source)}
   const domainDefs=[
     {id:"thought",title:"Economic Thought",ids:"E01 E02 E03 E04 E05 E07 E09 E12 E40 E41 E42 E36 E39"},
     {id:"trade",title:"International Trade",ids:"E06 E08 E26 E29 E34 E38"},
@@ -17,12 +19,50 @@
     {id:"political",title:"Political Economy",ids:"E14 E15 E16 E18"},
     {id:"ideologies",title:"Political Theory & Ideologies",ids:"E43 E44 E45 E46 E47"},
     {id:"capital",title:"Capital & Taxation",ids:"E10 E30 E31 E32 E33"},
-    {id:"law",title:"Law & Economics",ids:"E37"}
+    {id:"law",title:"Law & Economics",ids:"E37"},
+    {"id":"public-law","title":"Public International Law","ids":"E48 E49 E50 E51 E52 E53 E54 E55 E56 E57 E88 E90 E91 E97"},
+    {"id":"human-rights","title":"Human Rights & International Justice","ids":"E58 E59 E60 E61 E62 E63 E64"},
+    {"id":"wto-law","title":"WTO & Trade Law","ids":"E65 E66 E67 E68 E69 E70 E71 E72 E85 E86 E96 E95"},
+    {"id":"trade-contracts","title":"International Commercial Contracts","ids":"E73 E74 E75 E76 E87 E92"},
+    {"id":"arbitration","title":"International Arbitration & Investment","ids":"E77 E78 E79 E89 E94"},
+    {"id":"conflicts","title":"Conflict of Laws & Jurisdiction","ids":"E80 E81 E82 E83 E84 E93"}
   ].map(d=>({...d,ids:d.ids.split(" ").filter(id=>bookById.has(id))}));
   const known=new Set(domainDefs.flatMap(d=>d.ids));
   if(books.some(b=>!known.has(b.id)))domainDefs.push({id:"other",title:"Other Readings",ids:books.filter(b=>!known.has(b.id)).map(b=>b.id)});
   const domainById=new Map(domainDefs.map(d=>[d.id,d]));
   const bookDomain=new Map(domainDefs.flatMap(d=>d.ids.map(id=>[id,d])));
+  const legalDomains=new Set(["public-law","human-rights","wto-law","trade-contracts","arbitration","conflicts"]);
+  const extraDomains={E85:["trade"],E86:["trade"],E87:["arbitration","conflicts","finance"],E88:["human-rights"],E90:["human-rights"],E91:["human-rights"],E92:["arbitration","conflicts"],E94:["conflicts"],E95:["trade"],E96:["trade"],E97:["human-rights","wto-law","arbitration","conflicts"]};
+  const domainMatches=(b,id)=>id==="international-law"?legalDomains.has(bookDomain.get(b.id)?.id):id==="legal-doctrine"?b.kind==="Doctrine":id==="legal-reference"?["Base documentaire","Guide documentaire"].includes(b.kind):bookDomain.get(b.id)?.id===id||(extraDomains[b.id]||[]).includes(id);
+  const validProfileDomain=id=>domainById.has(id)||["legal-doctrine","legal-reference"].includes(id);
+  const materialOf=b=>["Base documentaire","Guide documentaire"].includes(b.kind)?"references":!b.kind||b.kind==="Doctrine"?"books":"texts";
+  const materialLabels={all:"All materials",books:"Books",texts:"Legal texts",references:"References"};
+  const priorityLabels={1:"Fundamental",2:"In-depth",3:"Reference"};
+  const topicsById=new Map(books.map(b=>[b.id,Object.keys(ATLAS_TOPICS).filter(k=>ATLAS_TOPICS[k].ids.includes(b.id))]));
+  const atlasFamilies=[
+    {id:"economics",name:"Economics",short:"ECONOMICS",color:"#4b7f9b",desc:"Markets, economic mechanisms, public policy and the distribution of wealth.",domains:["thought","policy","finance","capital"]},
+    {id:"politics",name:"Politics & Institutions",short:"POLITICS",color:"#ad805b",desc:"Ideologies, political economy, governance, development and institutions.",domains:["political","ideologies","institutions"]},
+    {id:"commerce",name:"Trade & Business",short:"COMMERCE",color:"#4a917d",desc:"International exchange, commercial rules, market access and contracts.",domains:["trade","law","wto-law","trade-contracts"]},
+    {id:"justice",name:"Law & Justice",short:"LAW & JUSTICE",color:"#816a9e",desc:"Public international law, rights, arbitration and conflict of laws.",domains:["public-law","human-rights","arbitration","conflicts"]}
+  ];
+  let atlasFamily=atlasFamilies[3],atlasSubject="public-law",activeMaterial="books",activeKeyword="";
+  const subjectDescriptions={thought:"The major schools of economic thought and the foundations of market analysis.",policy:"Fiscal and monetary policy, public economics and macroeconomic analysis.",finance:"Banking, financial markets, corporate finance and crises.",capital:"Wealth, capital, property, tax and inequality.",political:"The relationships between political power and economic systems.",ideologies:"Political traditions and the history of ideas.",institutions:"Institutions, development, growth and collective governance.",trade:"Trade theories, globalisation and economic policy.",law:"Economic analysis of legal rules and institutions.","wto-law":"Multilateral trade rules, market access and dispute settlement.","trade-contracts":"International sales, contractual principles and documentary instruments.","public-law":"Sources, treaties, State responsibility, sovereignty and international institutions.","human-rights":"Human rights, humanitarian law and international criminal justice.",arbitration:"International commercial arbitration, investment disputes and enforcement.",conflicts:"Applicable law, international jurisdiction and recognition of judgments."};
+  const subjectBooks=id=>books.filter(b=>domainMatches(b,id));
+  const materialCount=(list,m)=>m==="all"?list.length:list.filter(b=>materialOf(b)===m).length;
+  function browseSubject(id,material="all",keyword=""){clearTimeout(searchDebounce);activeMaterial=material;activeKeyword=keyword;$("library-domain").value=id||"";$("library-status").value="";$("library-priority").value="";$("library-query").value="";libraryVisible=LIBRARY_BATCH;showView("library",true)}
+  function topicButton(k,action){return makeButton(k,action,"atlas-tag")}
+  function renderAtlas(){
+    const stage=root.querySelector(".atlas-stage");stage.style.setProperty("--atlas-accent",atlasFamily.color);stage.dataset.family=atlasFamily.id;
+    $("atlas-family-short").textContent=atlasFamily.short;$("atlas-orb-number").textContent=atlasFamily.domains.length;
+    const target=$("atlas-family-buttons");target.replaceChildren();atlasFamilies.forEach(f=>{const b=makeButton("",()=>{atlasFamily=f;atlasSubject=f.domains[0];renderAtlas();target.querySelector('[data-family="'+f.id+'"]')?.focus({preventScroll:true})},"atlas-family-node");b.dataset.family=f.id;b.style.setProperty("--node-color",f.color);b.setAttribute("aria-pressed",String(f===atlasFamily));b.append(el("span","atlas-node-light"),el("span","atlas-node-name",f.name));target.append(b)});
+    $("atlas-family-title").textContent=atlasFamily.name;$("atlas-family-description").textContent=atlasFamily.desc;
+    const familyItems=books.filter(b=>atlasFamily.domains.some(d=>domainMatches(b,d)));$("atlas-family-count").textContent=familyItems.length+" connected readings";
+    const list=$("atlas-discipline-list");list.replaceChildren();for(const id of atlasFamily.domains){const d=domainById.get(id),items=subjectBooks(id),btn=makeButton("",()=>{atlasSubject=id;renderAtlas();list.querySelector('[data-subject="'+id+'"]')?.focus({preventScroll:true})},"atlas-discipline");btn.dataset.subject=id;btn.setAttribute("aria-pressed",String(atlasSubject===id));btn.append(el("span","atlas-disc-name",d.title),el("span","atlas-disc-count",items.length+" ↗"));list.append(btn)}
+    const items=subjectBooks(atlasSubject);$("atlas-subject-title").textContent=domainById.get(atlasSubject).title;$("atlas-subject-description").textContent=subjectDescriptions[atlasSubject]||"";
+    $("atlas-subject-stats").replaceChildren(...["books","texts","references"].map(m=>el("span","",materialCount(items,m)+" "+materialLabels[m].toLowerCase())));
+    for(const [id,m] of [["atlas-open","all"],["atlas-open-books","books"],["atlas-open-texts","texts"],["atlas-open-refs","references"]]){$(id).disabled=materialCount(items,m)===0;$(id).onclick=()=>browseSubject(atlasSubject,m)}
+    const counts=new Map();for(const b of items)for(const k of topicsById.get(b.id)||[])counts.set(k,(counts.get(k)||0)+1);const keys=[...counts].sort((a,b)=>b[1]-a[1]).slice(0,7).map(a=>a[0]);$("atlas-concept-list").replaceChildren(...keys.map(k=>topicButton(k,()=>browseSubject("","all",k))));
+  }
   const modes={
     reading:{description:"Read one argument carefully, then articulate it in your own words.",intro:"Make space for one carefully examined argument.",domains:["thought","capital","trade","ideologies"]},
     research:{description:"Follow a citation, compare sources, and record what the evidence establishes.",intro:"Connect a question with the evidence it requires.",domains:["law","institutions","trade","ideologies"]},
@@ -51,18 +91,19 @@
   const completed=new Set(books.filter(b=>legacy[b.id]===true).map(b=>b.id));
   const raw=read(STATE_KEY,{});
   const safe=validObj(raw)?raw:{};
-  const verifyTimer=t=>validObj(t)&&[15,25,45].includes(t.duration)&&Number.isFinite(t.remaining)&&t.remaining>=0&&t.remaining<=t.duration*60&& (t.runningSince===null||Number.isFinite(t.runningSince))&&typeof t.mode==="string"&&Object.hasOwn(modes,t.mode);
+  const verifyTimer=t=>validObj(t)&&Number.isInteger(t.duration)&&t.duration>=5&&t.duration<=120&&t.duration%5===0&&Number.isFinite(t.remaining)&&t.remaining>=0&&t.remaining<=t.duration*60&& (t.runningSince===null||Number.isFinite(t.runningSince))&&typeof t.mode==="string"&&Object.hasOwn(modes,t.mode);
   const state={
     currentId:validBook(safe.currentId)?safe.currentId:null,
+    presentation:safe.presentation==="list"?"list":"grid",
     mode:Object.hasOwn(modes,safe.mode)?safe.mode:"reading",
     saved:Array.isArray(safe.saved)?[...new Set(safe.saved.filter(validBook))]:[],
     notes:Object.fromEntries(Object.entries(validObj(safe.notes)?safe.notes:{}).filter(([k,v])=>validNoteKey(k)&&typeof v==="string").map(([k,v])=>[k,v.slice(0,20000)])),
-    sessions:Array.isArray(safe.sessions)?safe.sessions.filter(s=>validObj(s)&&typeof s.id==="string"&&Number.isFinite(s.seconds)&&s.seconds>0&&s.seconds<=2700&&typeof s.mode==="string"&&Object.hasOwn(modes,s.mode)&&typeof s.date==="string").slice(0,100):[],
+    sessions:Array.isArray(safe.sessions)?safe.sessions.filter(s=>validObj(s)&&typeof s.id==="string"&&Number.isFinite(s.seconds)&&s.seconds>0&&s.seconds<=7200&&typeof s.mode==="string"&&Object.hasOwn(modes,s.mode)&&typeof s.date==="string").slice(0,100):[],
     visits:Number.isSafeInteger(safe.visits)&&safe.visits>=0?safe.visits:0,
     timer:verifyTimer(safe.timer)?safe.timer:null,
     profile:{
       name:typeof safe.profile?.name==="string"?safe.profile.name.slice(0,35):"",
-      domain:domainById.has(safe.profile?.domain)?safe.profile.domain:"",
+      domain:validProfileDomain(safe.profile?.domain)?safe.profile.domain:"",
       goal:typeof safe.profile?.goal==="string"?safe.profile.goal.slice(0,100):""
     }
   };
@@ -79,12 +120,13 @@
   }
   function makeButton(text,fn,cls){const b=el("button",cls,text);b.type="button";b.addEventListener("click",fn);return b}
   let activeView="room",activeDetail=null,encounterOffset=0;
+  const LIBRARY_BATCH=24;let libraryVisible=LIBRARY_BATCH,filteredBooks=[],searchDebounce=0;
   let previousActive=document.activeElement;
   const localDateKey=()=>{const d=new Date();return d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate()};
   function recommended(){
-    if(state.mode==="reading"&&state.currentId&&!completed.has(state.currentId)&&(!state.profile.domain||bookDomain.get(state.currentId)?.id===state.profile.domain))return bookById.get(state.currentId);
+    if(state.mode==="reading"&&state.currentId&&!completed.has(state.currentId)&&(!state.profile.domain||domainMatches(bookById.get(state.currentId),state.profile.domain)))return bookById.get(state.currentId);
     const order=modes[state.mode].domains;
-    let list=books.filter(b=>!completed.has(b.id)&&(state.profile.domain?bookDomain.get(b.id)?.id===state.profile.domain:order.includes(bookDomain.get(b.id)?.id)));
+    let list=books.filter(b=>!completed.has(b.id)&&(state.profile.domain?domainMatches(b,state.profile.domain):order.includes(bookDomain.get(b.id)?.id)));
     if(!list.length)list=books.filter(b=>!completed.has(b.id));
     if(!list.length)return null;
     const foundational=list.filter(b=>b.priority===1);if(foundational.length)list=foundational;
@@ -123,7 +165,7 @@
     $("fields-title").textContent=salute+(state.profile.name?", "+state.profile.name:"")+".";
     renderPersonal();renderActivity();
     $("room-intro").textContent=modes[state.mode].intro;
-    $("focus-description").textContent=modes[state.mode].description;
+    $("focus-description").textContent="Change the scenery. Keep your library.";
     root.querySelectorAll("[data-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===state.mode)));
     progress();
     const book=recommended();
@@ -150,8 +192,8 @@
       const title=el("span","domain-title",d.title);
       const authors=[...new Set(d.ids.map(id=>bookById.get(id).author))].slice(0,4).join(" · ");
       const meta=el("span","domain-meta",authors||"Collection to develop");
-      const right=el("span","domain-right");right.append(el("span","",d.ids.filter(id=>completed.has(id)).length+"/"+d.ids.length+" read"),el("span","domain-arrow","↗"));
-      const button=makeButton("",()=>{showView("library",true);$("library-domain").value=d.id;$("library-status").value="";$("library-query").value="";renderLibrary()},"domain-link");
+      const right=el("span","domain-right");right.append(el("span","",subjectBooks(d.id).filter(b=>completed.has(b.id)).length+"/"+subjectBooks(d.id).length+" read"),el("span","domain-arrow","↗"));
+      const button=makeButton("",()=>{browseSubject(d.id,"all")},"domain-link");
       button.setAttribute("data-domain",d.id);
       button.setAttribute("data-symbol",({thought:"¶",trade:"⇄",policy:"ƒ",finance:"%",institutions:"§",political:"π",ideologies:"Φ",capital:"£",law:"§",other:"◇"})[d.id]||"◇");
       button.append(title,meta,right);target.append(button)
@@ -174,12 +216,13 @@
     $("encounter-open").onclick=()=>openDebate(i);
   }
   function showView(name,scroll=false){
-    if(!["room","library","debates","notebook"].includes(name))return;
+    if(!["room","library","disciplines","debates","notebook"].includes(name))return;
     activeView=name;
     root.querySelectorAll("[data-panel]").forEach(p=>p.hidden=p.dataset.panel!==name);
     root.querySelectorAll(".biblio-nav [data-view]").forEach(b=>{if(b.dataset.view===name)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
     if(name==="room")renderRoom();
     if(name==="library")renderLibrary();
+    if(name==="disciplines")renderAtlas();
     if(name==="debates")renderDebates();
     if(name==="notebook")renderNotebook();
     if(scroll)root.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
@@ -241,7 +284,7 @@
     if(v)coverMap.set(id,v);else coverMap.delete(id);
   }
   function refreshCoverViews(){
-    renderRoom();if(activeView==="library")renderLibrary();
+    if(activeView==="room")renderRoom();if(activeView==="library")renderLibrary();
     if(validBook(activeDetail)&&$("reading-dialog").open){
       $("detail-cover").replaceChildren(bookCover(bookById.get(activeDetail)));
     }
@@ -339,13 +382,13 @@
     // Only use user-supplied local cover assets. An unavailable file leaves our
     // original cover visible, and never creates a broken-image placeholder.
     if(chosen.source==="edition"&&localJacket(book)){
-      const img=el("img","publisher-cover");img.alt="";img.loading="lazy";
+      const img=el("img","publisher-cover");img.alt="";img.loading="lazy";img.decoding="async";
       img.addEventListener("load",()=>cover.setAttribute("data-jacket","true"));
       img.addEventListener("error",()=>{cover.removeAttribute("data-jacket");img.hidden=true});
       img.src=book.cover;cover.append(img);
     }
     if(chosen.source==="image"&&chosen.image){
-      const img=el("img","publisher-cover personal-cover-image");img.alt="";
+      const img=el("img","publisher-cover personal-cover-image");img.alt="";img.loading="lazy";img.decoding="async";
       img.style.objectFit=chosen.fit;img.style.objectPosition=chosen.x+"% "+chosen.y+"%";img.style.transformOrigin=chosen.x+"% "+chosen.y+"%";img.style.transform="scale("+chosen.zoom/100+")";
       img.addEventListener("load",()=>cover.setAttribute("data-jacket","true"));
       img.addEventListener("error",()=>{cover.removeAttribute("data-jacket");img.hidden=true});
@@ -357,23 +400,53 @@
     const card=makeButton("",()=>openBook(book.id),"shelf-card");
     card.setAttribute("data-book-id",book.id);
     card.setAttribute("aria-label",book.title+", "+book.author+(completed.has(book.id)?", completed":state.saved.includes(book.id)?", saved":"")+", open book details");
-    const stage=el("span","shelf-stage");stage.append(bookCover(book));
+    const material=materialOf(book);card.dataset.material=material;
+    const stage=el("span","shelf-stage");
+    if(material==="books")stage.append(bookCover(book));else{const paper=el("span",material==="texts"?"atlas-document":"atlas-reference");paper.append(el("span","atlas-document-kind",book.kind||"Reference"),el("span","atlas-document-mark",material==="texts"?"§":"↗"),el("strong","atlas-document-title",book.title),el("span","atlas-document-date",book.date||book.author));stage.append(paper)}
     const details=el("span","shelf-details");
     details.append(el("span","shelf-author",book.author),el("strong","shelf-title",book.title));
+    if(book.kind)details.append(el("span","shelf-kind",[book.kind,book.date].filter(Boolean).join(" · ")));
+    const tags=el("span","shelf-concepts");for(const k of (topicsById.get(book.id)||[]).slice(0,2))tags.append(el("span","",k));if(tags.children.length)details.append(tags);
     const footer=el("span","shelf-card-footer");
     footer.append(el("span","shelf-discipline",bookDomain.get(book.id)?.title||"Library"));
     const status=el("span","shelf-status",completed.has(book.id)?"✓ Read":state.saved.includes(book.id)?"Saved":"↗");
     if(completed.has(book.id))status.setAttribute("data-completed","true");
     footer.append(status);details.append(footer);card.append(stage,details);return card;
   }
-  function renderLibrary(){
-    const query=normal($("library-query").value.trim()),domain=$("library-domain").value,status=$("library-status").value;
-    const list=books.filter(b=>(!domain||bookDomain.get(b.id)?.id===domain)&&(!status||(status==="completed"?completed.has(b.id):status==="saved"?state.saved.includes(b.id):!completed.has(b.id)))&&(!query||normal([b.author,b.title,b.reading,bookDomain.get(b.id)?.title].join(" ")).includes(query)));
-    $("library-count").textContent=list.length+" reading"+(list.length===1?"":"s")+" found";
-    const target=$("library-list");target.replaceChildren();
-    if(!list.length){empty(target,"No matching readings. Try another search or filter.");return}
-    const fragment=document.createDocumentFragment();for(const b of list)fragment.append(shelfCard(b));target.append(fragment)
+  function updateLibraryCount(){
+    const shown=Math.min(libraryVisible,filteredBooks.length),more=$("library-more");$("library-count").textContent=filteredBooks.length?"Showing "+shown+" of "+filteredBooks.length+" readings":"0 readings found";more.hidden=shown>=filteredBooks.length;more.textContent="Show "+Math.min(LIBRARY_BATCH,filteredBooks.length-shown)+" more readings ↓";
   }
+  function priorityBadge(book){const b=el("span","reading-priority",priorityLabels[book.priority]||"Unclassified");b.dataset.priority=String(book.priority||"");return b}
+  function makeCatalogueRow(book){
+    const tr=el("tr","catalogue-row");tr.dataset.completed=String(completed.has(book.id));
+    const checkCell=el("td","catalogue-check-cell"),check=el("input","catalogue-check");check.type="checkbox";check.checked=completed.has(book.id);check.dataset.completeId=book.id;check.setAttribute("aria-label","Mark "+book.title+" completed");
+    check.addEventListener("change",()=>{if(check.checked)completed.add(book.id);else completed.delete(book.id);saveDone();afterBookUpdate();$("library-list").querySelector('[data-complete-id="'+book.id+'"]')?.focus({preventScroll:true})});checkCell.append(check);
+    const titleCell=el("td","catalogue-title-cell"),title=makeButton(book.title,()=>openBook(book.id),"catalogue-title");title.dataset.bookId=book.id;titleCell.append(title,el("span","catalogue-meta",[book.author,book.id,book.kind,book.date,state.saved.includes(book.id)?"Saved":""].filter(Boolean).join(" · ")));
+    const priorityCell=el("td","catalogue-priority-cell");priorityCell.append(priorityBadge(book));
+    const planCell=el("td","catalogue-plan-cell");planCell.append(el("span","catalogue-plan-label","Targeted passages"),el("span","catalogue-plan",book.reading));
+    tr.append(checkCell,titleCell,priorityCell,planCell);return tr;
+  }
+  function listGroup(target,material,domain){
+    const groupKey=(material||"all")+"-"+(domain||"all");let group=target.querySelector('[data-group="'+groupKey+'"]');if(group)return group.querySelector("tbody");
+    group=el("section","catalogue-group");group.dataset.group=groupKey;const name=domainById.get(domain)?.title||"Related readings";
+    const heading=el("h3","catalogue-group-heading");heading.append(el("span","catalogue-dot"),el("span","",name));group.append(heading);if(domain)heading.dataset.domain=domain;
+    const table=el("table","catalogue-table");table.setAttribute("aria-label",name+" — "+materialLabels[material]);const head=el("thead"),tr=el("tr");for(const title of ["Read","Title","Priority","Targeted passages"]){const th=el("th","",title);th.scope="col";tr.append(th)}head.append(tr);const body=el("tbody");table.append(head,body);group.append(table);target.append(group);return body;
+  }
+  function materialGroup(target,m){let section=target.querySelector('[data-material-group="'+m+'"]');if(!section){section=el("section","material-group");section.dataset.materialGroup=m;section.append(el("h3","material-group-title",materialLabels[m]));const grid=el("div",state.presentation==="list"?"catalogue-groups":"reading-list bookshelf");section.append(grid);target.append(section)}return section.lastElementChild}
+  function appendCards(from,to){const target=$("library-list"),chosenDomain=$("library-domain").value;for(const b of filteredBooks.slice(from,to)){const m=materialOf(b),container=activeMaterial==="all"?materialGroup(target,m):target;if(state.presentation==="list")listGroup(container,m,domainById.has(chosenDomain)?chosenDomain:bookDomain.get(b.id)?.id).append(makeCatalogueRow(b));else container.append(shelfCard(b))}}
+  function renderLibrary(reset=false){
+    if(reset===true)libraryVisible=LIBRARY_BATCH;
+    const query=normal($("library-query").value.trim()),domain=$("library-domain").value,status=$("library-status").value,priority=$("library-priority").value;
+    const scope=books.filter(b=>(!domain||domainMatches(b,domain))&&(!status||(status==="completed"?completed.has(b.id):status==="saved"?state.saved.includes(b.id):!completed.has(b.id)))&&(!priority||String(b.priority)===priority)&&(!activeKeyword||(topicsById.get(b.id)||[]).includes(activeKeyword))&&(!query||normal([b.id,b.author,b.title,b.reading,b.kind,b.date,bookDomain.get(b.id)?.title,...(topicsById.get(b.id)||[]).flatMap(k=>[k,ATLAS_TOPICS[k].aliases])].join(" ")).includes(query)));
+    const tabs=$("material-tabs");tabs.replaceChildren();for(const m of Object.keys(materialLabels)){const b=makeButton("",()=>{activeMaterial=m;renderLibrary(true);tabs.querySelector('[data-material="'+m+'"]')?.focus({preventScroll:true})},"material-tab");b.dataset.material=m;b.setAttribute("aria-pressed",String(activeMaterial===m));b.append(el("span","",materialLabels[m]),el("span","material-count",String(materialCount(scope,m))));tabs.append(b)}
+    $("keyword-filter").hidden=!activeKeyword;$("keyword-label").textContent=activeKeyword?"Concept: "+activeKeyword:"";
+    const materialOrder=["books","texts","references"],domainOrder=domainDefs.map(d=>d.id);
+    filteredBooks=scope.filter(b=>activeMaterial==="all"||materialOf(b)===activeMaterial).sort((a,b)=>materialOrder.indexOf(materialOf(a))-materialOrder.indexOf(materialOf(b))||domainOrder.indexOf(bookDomain.get(a.id)?.id)-domainOrder.indexOf(bookDomain.get(b.id)?.id));
+    const target=$("library-list");target.classList.toggle("material-grouped",activeMaterial==="all");target.classList.toggle("catalogue-list-view",state.presentation==="list");
+    $("display-grid").setAttribute("aria-pressed",String(state.presentation==="grid"));$("display-list").setAttribute("aria-pressed",String(state.presentation==="list"));
+    target.replaceChildren();updateLibraryCount();if(!filteredBooks.length){empty(target,"No matching readings. Try another material, concept or filter.");return}appendCards(0,libraryVisible);
+  }
+  function loadMoreReadings(){const from=Math.min(libraryVisible,filteredBooks.length);libraryVisible+=LIBRARY_BATCH;appendCards(from,libraryVisible);updateLibraryCount();$("library-list").querySelector('[data-book-id="'+filteredBooks[from]?.id+'"]')?.focus({preventScroll:true})}
   function renderDebates(){
     const target=$("debate-list");target.replaceChildren();
     controversies.forEach((c,i)=>{const b=makeButton("",()=>openDebate(i),"debate-item");b.append(el("small","",c.authors),el("strong","",c.title),el("small","",c.exercise),el("small","","Open question ↗"));target.append(b)});
@@ -391,7 +464,7 @@
     const entries=Object.entries(state.notes).filter(([k,v])=>validNoteKey(k)&&v.trim());
     for(const[k,v]of entries){const item=noteEntry(k);const b=makeButton("",item.open,"notebook-item");b.append(el("strong","",item.title),el("small","",v.length>150?v.slice(0,150)+"…":v));notes.append(b)}
     if(!entries.length)empty(notes,"Your written analyses will appear here.");
-    for(const s of state.sessions.slice(0,15)){const label=el("div","notebook-item"),d=new Date(s.date);label.append(el("strong","",s.mode[0].toUpperCase()+s.mode.slice(1)+" · "+Math.floor(s.seconds/60)+"m "+s.seconds%60+"s timed"),el("small","",Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB")));sessions.append(label)}
+    for(const s of state.sessions.slice(0,15)){const label=el("div","notebook-item"),d=new Date(s.date);label.append(el("strong","",(s.focusMode||s.mode[0].toUpperCase()+s.mode.slice(1))+" · "+Math.floor(s.seconds/60)+"m "+s.seconds%60+"s timed"),el("small","",[s.subject,s.environment,Number.isNaN(d.getTime())?"":d.toLocaleDateString("en-GB")].filter(Boolean).join(" · ")));if(typeof s.summary==="string"&&s.summary.trim()){const summary=el("details","");summary.append(el("summary","","Previous session notes"),el("p","",s.summary));summary.lastChild.style.whiteSpace="pre-wrap";label.append(summary)}sessions.append(label)}
     if(!state.sessions.length)empty(sessions,"Start a focus timer to record a session.")
   }
   function showDialog(key,title,author,domain,plan,isBook){
@@ -400,12 +473,13 @@
     activeDetail=key;$("detail-domain").textContent=domain;$("detail-author").textContent=author;$("detail-title").textContent=title;$("detail-plan").textContent=plan;
     $("detail-note").value=state.notes[key]||"";$("note-status").textContent="";
     $("detail-book-controls").hidden=!isBook;
-    hideCoverEditor();$("fiche-cover-column").hidden=!isBook;
-    $("detail-cover").hidden=!isBook;$("detail-cover").replaceChildren();
+    hideCoverEditor();const hasCover=isBook&&bookById.has(key)&&materialOf(bookById.get(key))==="books";$("fiche-cover-column").hidden=!hasCover;
+    $("detail-cover").hidden=!hasCover;$("detail-cover").replaceChildren();
     $("detail-scope-label").hidden=!isBook;
-    if(isBook&&bookById.has(key))$("detail-cover").append(bookCover(bookById.get(key)));
+    if(hasCover)$("detail-cover").append(bookCover(bookById.get(key)));
+    dialog.dataset.material=isBook?materialOf(bookById.get(key)):"debate";$("detail-connections").hidden=true;
     dialog.setAttribute("data-book",String(isBook));
-    $("detail-sources").hidden=true;$("detail-source-list").replaceChildren();
+    $("detail-sources").hidden=true;$("detail-source-list").replaceChildren();$("af-first-source").hidden=true;$("af-first-source").removeAttribute("href");
     if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","")}
     $("close-reading").focus()
   }
@@ -417,16 +491,26 @@
   }
   function openBook(id){
     const b=bookById.get(id);if(!b)return;
-    state.currentId=id;saveState();renderRoom();
-    showDialog(id,b.title,b.author,bookDomain.get(id)?.title||"Library",b.reading,true);
+    if($("reading-dialog").open&&activeDetail!==id)persistNote(false);
+    state.currentId=id;if(state.timer&&atmosphere?.active())state.timer.bookId=id;saveState();if(activeView==="room")renderRoom();atmosphere?.syncTimer();
+    showDialog(id,b.title,b.author,[bookDomain.get(id)?.title||"Library",b.kind,b.date].filter(Boolean).join(" · "),b.reading,true);
     refreshBookControls(id);
     const target=$("detail-source-list");
-    for(const source of sources.filter(s=>typeof s.related==="string"&&s.related.match(/E\d+/g)?.includes(id))){
+    const linked=[...(sourcesByBook.get(id)||[])],access=typeof BOOK_ACCESS!=="undefined"?BOOK_ACCESS[id]:null;
+    // The existing book-specific access map takes precedence over related reading.
+    if(access){const [label,url,provider]=access;linked.unshift({title:provider,access:label,url,caution:""})}
+    let first=null;const seenURLs=new Set();
+    for(const source of linked){
       let url;try{url=new URL(source.url)}catch{continue}
-      if(!["http:","https:"].includes(url.protocol))continue;
+      if(!["http:","https:"].includes(url.protocol)||seenURLs.has(url.href))continue;seenURLs.add(url.href);if(!first)first=source;
       const a=el("a","source-link",source.title+" ↗");a.href=url.href;a.target="_blank";a.rel="noopener noreferrer";a.append(el("small","",[source.access,source.caution].filter(Boolean).join(" · ")));target.append(a)
     }
-    $("detail-sources").hidden=!target.children.length
+    $("detail-sources").hidden=!target.children.length;
+    if(target.firstElementChild){const primary=$("af-first-source");primary.href=target.firstElementChild.href;primary.hidden=false;primary.textContent=(b.notice||/notice|édition|catalogue|abonnement/i.test(first?.access||"")?"Open reference":"Open source")+" ↗"}
+    const keys=topicsById.get(id)||[];$("detail-connections").hidden=!keys.length;$("detail-keywords").replaceChildren(...keys.map(k=>topicButton(k,()=>{closeDetail();browseSubject("","all",k)})));
+    const candidates=books.filter(x=>x.id!==id).map(x=>({b:x,common:(topicsById.get(x.id)||[]).filter(k=>keys.includes(k))})).filter(x=>x.common.length).sort((a,b)=>b.common.length-a.common.length);const selected=[];
+    for(const m of ["books","texts","references"]){const match=candidates.filter(x=>materialOf(x.b)===m).slice(0,2);selected.push(...match)}
+    $("detail-related").replaceChildren(...selected.map(x=>{const btn=makeButton("",()=>openBook(x.b.id),"atlas-related");btn.append(el("span","atlas-related-kind",materialLabels[materialOf(x.b)]),el("strong","",x.b.title),el("small","",x.b.author+" · "+x.common[0]));return btn}));
   }
   function openDebate(index){
     const c=controversies[index];if(!c)return;
@@ -438,7 +522,7 @@
     const card=validBook(activeDetail)&&activeView==="library"?root.querySelector('[data-book-id="'+activeDetail+'"]'):null;
     (card||root.querySelector(".biblio-nav [aria-current=page]"))?.focus({preventScroll:true})
   }
-  function afterBookUpdate(){if(activeDetail&&validBook(activeDetail))refreshBookControls(activeDetail);renderRoom();if(activeView==="library")renderLibrary();if(activeView==="notebook")renderNotebook()}
+  function afterBookUpdate(){if(activeDetail&&validBook(activeDetail))refreshBookControls(activeDetail);if(activeView==="room")renderRoom();if(activeView==="library")renderLibrary();if(activeView==="notebook")renderNotebook()}
   function setMode(mode){if(!Object.hasOwn(modes,mode))return;state.mode=mode;encounterOffset=0;saveState();renderRoom()}
   const duration=$("focus-duration");
   if(state.timer)duration.value=String(state.timer.duration);
@@ -449,7 +533,7 @@
   function finishTimer(){
     const t=state.timer;if(!t)return;
     const seconds=Math.max(0,Math.min(t.duration*60,t.duration*60-timeRemaining(t)));
-    if(seconds>0)state.sessions.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),mode:t.mode,seconds,bookId:t.bookId});
+    if(seconds>0)state.sessions.unshift({id:Date.now()+"-"+Math.random().toString(36).slice(2,7),date:new Date().toISOString(),mode:t.mode,seconds,bookId:t.bookId,...(t.environment?{environment:t.environment}:{})});
     state.sessions=state.sessions.slice(0,100);state.timer=null;saveState();renderTimer();renderActivity();if(activeView==="notebook")renderNotebook()
   }
   function renderTimer(){
@@ -458,9 +542,10 @@
     if(t&&seconds===0){finishTimer();$("focus-foot").textContent="Timer completed. Record what you learned in your notebook.";return}
     $("timer-display").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
     $("focus-time-label").textContent=(t?t.duration:Number(duration.value))+" min";
-    $("timer-start").textContent=!t?"Begin focus":t.runningSince===null?"Resume":"Pause";
+    $("timer-start").textContent=atmosphere?"Enter focus":!t?"Begin focus":t.runningSince===null?"Resume":"Pause";
     $("timer-end").hidden=!t;duration.disabled=!!t;
-    $("focus-foot").textContent=t?"Timed session · "+t.mode:"Timed sessions are saved in Notebook."
+    $("focus-foot").textContent=t?"Timed session · "+t.mode:"Optional countdown. Your books stay with you."
+    atmosphere?.syncTimer()
   }
   function toggleTimer(){
     const t=state.timer;
@@ -484,8 +569,8 @@
       for(const id of x.done)if(validBook(id))completed.add(id);
       if(Array.isArray(x.saved))state.saved=[...new Set([...state.saved,...x.saved.filter(validBook)])];
       if(validObj(x.notes))for(const[k,v]of Object.entries(x.notes))if(validNoteKey(k)&&typeof v==="string"&&!state.notes[k])state.notes[k]=v.slice(0,20000);
-      if(Array.isArray(x.sessions)){const existing=new Set(state.sessions.map(s=>s.id));for(const s of x.sessions)if(validObj(s)&&typeof s.id==="string"&&!existing.has(s.id)&&Number.isFinite(s.seconds)&&s.seconds>0&&s.seconds<=2700&&typeof s.mode==="string"&&Object.hasOwn(modes,s.mode)&&typeof s.date==="string"){existing.add(s.id);state.sessions.push(s)}state.sessions=state.sessions.sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,100)}
-      if(validObj(x.profile)){const p=x.profile;if(!state.profile.name&&typeof p.name==="string")state.profile.name=p.name.slice(0,35);if(!state.profile.goal&&typeof p.goal==="string")state.profile.goal=p.goal.slice(0,100);if(!state.profile.domain&&domainById.has(p.domain))state.profile.domain=p.domain}
+      if(Array.isArray(x.sessions)){const existing=new Set(state.sessions.map(s=>s.id));for(const s of x.sessions)if(validObj(s)&&typeof s.id==="string"&&!existing.has(s.id)&&Number.isFinite(s.seconds)&&s.seconds>0&&s.seconds<=7200&&typeof s.mode==="string"&&Object.hasOwn(modes,s.mode)&&typeof s.date==="string"){existing.add(s.id);state.sessions.push(s)}state.sessions=state.sessions.sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,100)}
+      if(validObj(x.profile)){const p=x.profile;if(!state.profile.name&&typeof p.name==="string")state.profile.name=p.name.slice(0,35);if(!state.profile.goal&&typeof p.goal==="string")state.profile.goal=p.goal.slice(0,100);if(!state.profile.domain&&validProfileDomain(p.domain))state.profile.domain=p.domain}
       await coverReady;
       let failedCovers=0;
       if(validObj(x.covers))for(const[id,value]of Object.entries(x.covers)){const v=sanitiseCover(id,value);if(v&&!coverMap.has(id)){try{await storeCover(id,v)}catch{failedCovers++}}}
@@ -495,19 +580,45 @@
   root.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view,true)));
   root.querySelectorAll("[data-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
   $("encounter-next").addEventListener("click",()=>{encounterOffset++;renderEncounter()});
-  for(const d of domainDefs){const option=el("option","",d.title);option.value=d.id;$("library-domain").append(option);const personal=el("option","",d.title);personal.value=d.id;$("profile-domain").append(personal)}
-  for(const id of ["library-query","library-domain","library-status"])$(id).addEventListener(id==="library-query"?"input":"change",renderLibrary);
-  $("biblio-search-form").addEventListener("submit",e=>{e.preventDefault();$("library-query").value=$("biblio-search").value;$("library-domain").value="";$("library-status").value="";showView("library",true)});
+  const lawAll=el("option","","International law — all");lawAll.value="international-law";$("library-domain").append(lawAll);
+  const legacyGroup=el("optgroup"),lawGroup=el("optgroup");legacyGroup.label="Economics & political thought";lawGroup.label="International law";$("library-domain").append(legacyGroup,lawGroup);
+  for(const d of domainDefs){const option=el("option","",d.title);option.value=d.id;(legalDomains.has(d.id)?lawGroup:legacyGroup).append(option);const personal=el("option","",d.title);personal.value=d.id;$("profile-domain").append(personal)}
+  $("library-query").addEventListener("input",()=>{clearTimeout(searchDebounce);searchDebounce=setTimeout(()=>renderLibrary(true),150)});
+  for(const id of ["library-domain","library-status","library-priority"])$(id).addEventListener("change",()=>{clearTimeout(searchDebounce);renderLibrary(true)});
+  $("library-more").addEventListener("click",loadMoreReadings);
+  $("clear-keyword").addEventListener("click",()=>{activeKeyword="";renderLibrary(true)});
+  $("library-reset").addEventListener("click",()=>{clearTimeout(searchDebounce);activeKeyword="";for(const id of ["library-query","library-domain","library-status","library-priority"])$(id).value="";renderLibrary(true)});
+  for(const mode of ["grid","list"])$("display-"+mode).addEventListener("click",()=>{if(state.presentation===mode)return;state.presentation=mode;saveState();renderLibrary()});
+  for(const [id,label] of [["legal-doctrine","Legal doctrine (previous category)"],["legal-reference","Legal repositories (previous category)"]]){const opt=el("option","",label);opt.value=id;$("profile-domain").append(opt)}
+  $("biblio-search-form").addEventListener("submit",e=>{e.preventDefault();activeMaterial="all";activeKeyword="";$("library-query").value=$("biblio-search").value;$("library-domain").value="";$("library-status").value="";$("library-priority").value="";libraryVisible=LIBRARY_BATCH;clearTimeout(searchDebounce);showView("library",true)});
   $("close-reading").addEventListener("click",closeDetail);$("reading-dialog").addEventListener("close",()=>{hideCoverEditor();returnFocus()});
   $("detail-complete").addEventListener("click",()=>{if(!validBook(activeDetail))return;if(completed.has(activeDetail))completed.delete(activeDetail);else completed.add(activeDetail);saveDone();afterBookUpdate()});
   $("detail-save").addEventListener("click",()=>{if(!validBook(activeDetail))return;if(state.saved.includes(activeDetail))state.saved=state.saved.filter(id=>id!==activeDetail);else state.saved.push(activeDetail);saveState();afterBookUpdate()});
   function persistNote(announce=true){if(!activeDetail||!validNoteKey(activeDetail))return;const note=$("detail-note").value.slice(0,20000);if(note.trim())state.notes[activeDetail]=note;else delete state.notes[activeDetail];saveState();if(announce)$("note-status").textContent=storageAvailable?"Note saved":"In memory only — export a backup";if(activeView==="notebook")renderNotebook()}
   $("detail-note-save").addEventListener("click",()=>persistNote());$("reading-dialog").addEventListener("cancel",()=>persistNote(false));
-  duration.addEventListener("change",renderTimer);$("timer-start").addEventListener("click",toggleTimer);$("timer-end").addEventListener("click",finishTimer);
+  const atmosphere=window.BiblioAtmosphere?.init({
+    root,
+    showLibrary:()=>showView("library",false),
+    openLast:()=>{if(validBook(state.currentId))openBook(state.currentId)},
+    hasLast:()=>validBook(state.currentId),
+    timer:()=>state.timer?{duration:state.timer.duration,remaining:timeRemaining(state.timer),running:state.timer.runningSince!==null}:null,
+    startTimer:(minutes,environment)=>{
+      if(state.timer)return;
+      if(!Number.isInteger(minutes)||minutes<5||minutes>120||minutes%5!==0)return;
+      duration.value=String(minutes);state.timer={duration:minutes,remaining:minutes*60,runningSince:Date.now(),mode:state.mode,bookId:state.currentId,environment};
+      saveState();renderTimer();
+    },
+    toggleTimer,finishTimer,
+  });
+  duration.addEventListener("change",renderTimer);
+  $("timer-start").addEventListener("click",()=>{if(atmosphere)atmosphere.choose();else toggleTimer()});
+  $("focus-open").addEventListener("click",()=>atmosphere?.choose());
+  $("replay-entrance").addEventListener("click",()=>atmosphere?.exit());
+  $("timer-end").addEventListener("click",finishTimer);
   $("export-data").addEventListener("click",exportBackup);$("import-data").addEventListener("change",e=>{importBackup(e.target.files?.[0]);e.target.value=""});
   window.addEventListener("storage",e=>{if(e.key===BOOK_KEY){const value=read(BOOK_KEY,{});if(validObj(value)){legacy=value;completed.clear();for(const b of books)if(value[b.id]===true)completed.add(b.id);afterBookUpdate()}}});
   window.addEventListener("keydown",e=>{
-    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"&&!$("reading-dialog").open&&!$("profile-dialog").open){e.preventDefault();root.scrollIntoView({block:"start",behavior:"instant"});$("biblio-search").focus()}
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"&&!$("reading-dialog").open&&!$("profile-dialog").open&&!document.getElementById("af-chooser")?.open){e.preventDefault();root.scrollIntoView({block:"start",behavior:"instant"});$("biblio-search").focus()}
   });
   const profileDialog=$("profile-dialog");
   function openProfile(){
@@ -516,9 +627,10 @@
   }
   $("profile-open").addEventListener("click",openProfile);$("customise-open").addEventListener("click",openProfile);
   $("profile-close").addEventListener("click",()=>profileDialog.close());
-  $("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("profile-name").value.trim().slice(0,35),goal:$("profile-goal").value.trim().slice(0,100),domain:domainById.has($("profile-domain").value)?$("profile-domain").value:""};encounterOffset=0;saveState();renderRoom();profileDialog.close()});
+  $("profile-form").addEventListener("submit",e=>{e.preventDefault();state.profile={name:$("profile-name").value.trim().slice(0,35),goal:$("profile-goal").value.trim().slice(0,100),domain:validProfileDomain($("profile-domain").value)?$("profile-domain").value:""};encounterOffset=0;saveState();renderRoom();profileDialog.close()});
   bindCoverEditor();const coverReady=initialiseCovers();
   saveState();renderRoom();renderTimer();
+  if(location.hash==="#international-law"){activeMaterial="all";$("library-domain").value="international-law";showView("library",false); }
   // Reveal the disciplines on entry without ever making content unavailable.
   if(typeof IntersectionObserver!=="undefined"&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
     const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.animate([{opacity:.55,transform:"translateY(12px)"},{opacity:1,transform:"translateY(0)"}],{duration:500,easing:"cubic-bezier(.22,1,.36,1)",fill:"none"});observer.unobserve(entry.target)}}},{threshold:.1});

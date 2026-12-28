@@ -100,6 +100,6 @@
   replay?.addEventListener("click",()=>{today?.click();show()});
   let seen = false;
   try { seen = sessionStorage.getItem(KEY) === "1"; } catch {}
-  if(seen || location.hash === "#fields")finish({focus:false,remember:false});
+  if(seen || ["#fields","#international-law"].includes(location.hash))finish({focus:false,remember:false});
   else show();
 })();
