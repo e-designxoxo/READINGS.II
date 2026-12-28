@@ -90,7 +90,7 @@ const READING_DATA = {
       "priority": 1,
       "author": "Smith",
       "title": "Richesse des nations",
-      "reading": "Livres I, IV, V (vol. 2 : A01)"
+      "reading": "Livres I, II, IV, V — division du travail, monnaie et capital, commerce, finances publiques. Édition Cannan : vol. I (livres I–III et IV, ch. I–III), vol. II (IV, ch. IV–IX et V). Édition intégrale ElecBook : livres I–V."
     },
     {
       "id": "E05",
@@ -2416,5 +2416,82 @@ READING_DATA.sources.push(...[
     "usage": "Identifier et obtenir une édition autorisée.",
     "caution": "Le PDF fourni (454 pages) contient les 48 lois, bibliographie et index ; conversion Calibre et provenance non certifiée. Notice, pas un PDF libre.",
     "url": "https://www.penguinrandomhouse.com/books/330912/the-48-laws-of-power-by-robert-greene/9781101042458/"
+  }
+]);
+
+/* Multiple reading editions; one canonical reading and progress record. */
+const READING_EDITIONS = {
+  "E04": [
+    {
+      "id": "cannan-v1",
+      "title": "Cannan · Volume I",
+      "badge": "Scholarly edition · recommended",
+      "detail": "1904 · 462 pages · Books I–III + IV, chapters I–III · Introduction and editorial notes",
+      "action": "Open PDF",
+      "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/237/Smith_0206-01_EBk_v6.0.pdf",
+      "provider": "Online Library of Liberty",
+      "notice": "Searchable PDF of the 1904 edition."
+    },
+    {
+      "id": "cannan-v2",
+      "title": "Cannan · Volume II",
+      "badge": "Scholarly edition · continuation",
+      "detail": "1904 · 400 pages · Book IV, chapters IV–IX + Book V · Trade, taxation, public debt, appendix",
+      "action": "Open PDF",
+      "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/119/Smith_0206-02_EBk_v6.0.pdf",
+      "provider": "Online Library of Liberty",
+      "notice": "Searchable PDF of the 1904 edition."
+    },
+    {
+      "id": "elecbook",
+      "title": "ElecBook Classics · Complete",
+      "badge": "Single-volume reading edition",
+      "detail": "1998 · 1,282 pages · Books I–V in one file",
+      "action": "Open on Scribd",
+      "url": "https://www.scribd.com/document/394007249/Adam-Smith-The-Wealth-of-Nations-pdf",
+      "provider": "Scribd · ElecBook Classics",
+      "notice": "Public preview contains the ending; downloaded file not independently verified. Scribd access may require an account."
+    }
+  ]
+};
+READING_DATA.sources.push(...[
+  {
+    "id": "A92",
+    "domain": "Guides Smith",
+    "type": "Texte primaire",
+    "author": "Adam Smith",
+    "title": "Cannan · Volume I",
+    "date": "1904",
+    "related": "E04",
+    "access": "Online Library of Liberty · 1904 · 462 pages · Books I–III + IV, chapters I–III · Introduction and editorial notes",
+    "usage": "Scholarly edition · recommended",
+    "caution": "Searchable PDF of the 1904 edition.",
+    "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/237/Smith_0206-01_EBk_v6.0.pdf"
+  },
+  {
+    "id": "A93",
+    "domain": "Guides Smith",
+    "type": "Texte primaire",
+    "author": "Adam Smith",
+    "title": "Cannan · Volume II",
+    "date": "1904",
+    "related": "E04",
+    "access": "Online Library of Liberty · 1904 · 400 pages · Book IV, chapters IV–IX + Book V · Trade, taxation, public debt, appendix",
+    "usage": "Scholarly edition · continuation",
+    "caution": "Searchable PDF of the 1904 edition.",
+    "url": "https://oll-resources.s3.us-east-2.amazonaws.com/oll3/store/titles/119/Smith_0206-02_EBk_v6.0.pdf"
+  },
+  {
+    "id": "A94",
+    "domain": "Guides Smith",
+    "type": "Texte primaire",
+    "author": "Adam Smith",
+    "title": "ElecBook Classics · Complete",
+    "date": "1998",
+    "related": "E04",
+    "access": "Scribd · ElecBook Classics · 1998 · 1,282 pages · Books I–V in one file",
+    "usage": "Single-volume reading edition",
+    "caution": "Public preview contains the ending; downloaded file not independently verified. Scribd access may require an account.",
+    "url": "https://www.scribd.com/document/394007249/Adam-Smith-The-Wealth-of-Nations-pdf"
   }
 ]);

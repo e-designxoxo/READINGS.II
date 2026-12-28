@@ -24,3 +24,18 @@
 .local-pdf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;margin:.75rem 0}.local-pdf-actions [hidden]{display:none!important}.local-pdf-actions .cover-upload{margin:0}.local-pdf-actions .cover-upload:focus-within{outline:2px solid currentColor;outline-offset:3px}.local-pdf-actions .cover-upload:has(input:disabled){opacity:.5;pointer-events:none}#local-pdf-status{overflow-wrap:anywhere}
 
 .local-pdf-actions .cover-upload{width:auto;max-width:100%}
+
+/* Compact reading edition selector, scoped to a single book fiche. */
+.edition-picker:not([hidden]) + #plain-reading-copy-title{display:none}
+.edition-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.75rem 0 1rem}
+.edition-choice{background:transparent;color:inherit;text-align:left;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:10px;padding:.9rem;display:flex;flex-direction:column;gap:.3rem;cursor:pointer;min-width:0;font:inherit;transition:background .16s ease,border-color .16s ease}
+.edition-choice:hover,.edition-choice[aria-pressed=true]{background:color-mix(in srgb,currentColor 8%,transparent);border-color:currentColor}
+.edition-choice:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.edition-choice strong{font-family:inherit;font-weight:650;font-size:1rem}
+.edition-choice small{font-size:.77rem;line-height:1.45;opacity:.82}
+.edition-badge{font-size:.65rem;letter-spacing:.06em;text-transform:uppercase;opacity:.76}
+.edition-access{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.edition-access p{flex:1;min-width:160px;margin:0}
+#edition-attach-heading{margin:.65rem 0;color:inherit;font-size:.95rem;font-weight:600}
+@media(max-width:520px){.edition-options{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.edition-choice{transition:none}}

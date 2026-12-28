@@ -469,7 +469,8 @@
   }
 
   /* Local PDF attachments: no upload, no personal file in the release or JSON backup. */
-  let localPDFDB=null,pdfGeneration=0;
+  let localPDFDB=null,pdfGeneration=0,localPDFKey=null;
+  const editionSelections=new Map();
   const localPDFURLs=new Map();
   function openPDFStore(){
     if(!("indexedDB" in window))return Promise.reject(new Error("Local PDF storage unavailable"));
@@ -491,34 +492,52 @@
   function forgetPDFURL(id){
     const prior=localPDFURLs.get(id);if(prior){localPDFURLs.delete(id);setTimeout(()=>URL.revokeObjectURL(prior),60000)}
   }
+  function readingEditions(id){return typeof READING_EDITIONS!=="undefined"?(READING_EDITIONS[id]||[]):[]}
+  function selectedEdition(id){return editionSelections.get(id)||readingEditions(id)[0]?.id||"personal"}
+  function attachmentKey(id){const edition=selectedEdition(id);return edition==="personal"?id:id+"::"+edition}
+  function renderEditionPicker(id){
+    const choices=readingEditions(id),panel=$("edition-picker");panel.hidden=!choices.length;
+    $("edition-options").replaceChildren();
+    if(!choices.length)return;
+    const picked=selectedEdition(id);
+    for(const entry of [...choices,{id:"personal",title:"Personal / previous copy",badge:"Private attachment",detail:"Your previous PDF, or a different edition."}]){
+      const button=makeButton("",()=>{editionSelections.set(id,entry.id);renderEditionPicker(id);refreshLocalPDF(id);$("edition-options").querySelector('[data-edition="'+entry.id+'"]')?.focus({preventScroll:true})},"edition-choice");
+      button.dataset.edition=entry.id;button.setAttribute("aria-pressed",String(entry.id===picked));button.append(el("span","edition-badge",entry.badge),el("strong","",entry.title),el("small","",entry.detail));$("edition-options").append(button);
+    }
+    const current=choices.find(e=>e.id===picked),link=$("edition-source");
+    link.hidden=!current;link.removeAttribute("href");if(current){link.href=current.url;link.textContent=current.action+" ↗"}
+    $("edition-source-note").textContent=current?.notice||"Existing PDF attachments are preserved here.";
+    $("edition-attach-heading").textContent=current?"Private reading copy · "+current.title:"Private reading copy";
+  }
   async function refreshLocalPDF(id,message=""){
-    const generation=++pdfGeneration,section=$("detail-local-pdf"),link=$("local-pdf-open"),remove=$("local-pdf-remove"),status=$("local-pdf-status"),pick=$("local-pdf-file");
+    const generation=++pdfGeneration,key=id?attachmentKey(id):null;localPDFKey=key;
+    const section=$("detail-local-pdf"),link=$("local-pdf-open"),remove=$("local-pdf-remove"),status=$("local-pdf-status"),pick=$("local-pdf-file");
     section.hidden=!id;link.hidden=true;link.removeAttribute("href");remove.hidden=true;pick.value="";pick.disabled=!id;status.textContent="";
     if(!id)return;
     try{
-      const cached=await pdfOperation("readonly",store=>store.get(id));
+      const cached=await pdfOperation("readonly",store=>store.get(key));
       if(generation!==pdfGeneration||activeDetail!==id)return;
       if(cached?.blob instanceof Blob){
-        if(!localPDFURLs.has(id))localPDFURLs.set(id,URL.createObjectURL(cached.blob));
-        link.href=localPDFURLs.get(id);link.hidden=false;remove.hidden=false;status.textContent=message||("Attached: "+cached.name+" · "+(cached.blob.size/1048576).toFixed(1)+" MB");
+        if(!localPDFURLs.has(key))localPDFURLs.set(key,URL.createObjectURL(cached.blob));
+        link.href=localPDFURLs.get(key);link.hidden=false;remove.hidden=false;status.textContent=message||("Attached: "+cached.name+" · "+(cached.blob.size/1048576).toFixed(1)+" MB");
       }else status.textContent=message||"No PDF attached.";
     }catch{if(generation===pdfGeneration){status.textContent="Local storage unavailable here. Open an authorised source or use the deployed site.";pick.disabled=true}}
   }
   $("local-pdf-file").addEventListener("change",async()=>{
-    const id=activeDetail,file=$("local-pdf-file").files?.[0],generation=pdfGeneration;
-    if(!validBook(id)||materialOf(bookById.get(id))!=="books"||!file)return;
+    const id=activeDetail,key=localPDFKey,file=$("local-pdf-file").files?.[0],generation=pdfGeneration;
+    if(!validBook(id)||!key||materialOf(bookById.get(id))!=="books"||!file)return;
     const status=$("local-pdf-status"),pick=$("local-pdf-file");pick.disabled=true;
     try{
       if(file.size>50*1024*1024||file.size<5||await file.slice(0,5).text()!=="%PDF-")throw new Error("Choose a valid PDF up to 50 MB.");
-      await pdfOperation("readwrite",store=>store.put({name:file.name,blob:new Blob([file],{type:"application/pdf"})},id));
-      forgetPDFURL(id);
+      await pdfOperation("readwrite",store=>store.put({name:file.name,blob:new Blob([file],{type:"application/pdf"})},key));
+      forgetPDFURL(key);
       if(generation!==pdfGeneration||activeDetail!==id)return;
       await refreshLocalPDF(id,"PDF attached on this device.");
     }catch(err){if(generation===pdfGeneration){status.textContent=err.message==="Choose a valid PDF up to 50 MB."?err.message:"Could not save this PDF. Check storage permissions or available space.";pick.disabled=false;pick.value=""}}
   });
   $("local-pdf-remove").addEventListener("click",async()=>{
-    const id=activeDetail,generation=pdfGeneration;if(!validBook(id))return;
-    try{await pdfOperation("readwrite",store=>store.delete(id));forgetPDFURL(id);if(generation===pdfGeneration&&activeDetail===id)await refreshLocalPDF(id,"Local attachment removed.");}
+    const id=activeDetail,key=localPDFKey,generation=pdfGeneration;if(!validBook(id)||!key)return;
+    try{await pdfOperation("readwrite",store=>store.delete(key));forgetPDFURL(key);if(generation===pdfGeneration&&activeDetail===id)await refreshLocalPDF(id,"Local attachment removed.");}
     catch{if(generation===pdfGeneration)$("local-pdf-status").textContent="Could not remove the attachment."}
   });
 
@@ -532,7 +551,7 @@
     $("detail-cover").hidden=!hasCover;$("detail-cover").replaceChildren();
     $("detail-scope-label").hidden=!isBook;
     if(hasCover)$("detail-cover").append(bookCover(bookById.get(key)));
-    dialog.dataset.material=isBook?materialOf(bookById.get(key)):"debate";$("detail-connections").hidden=true;refreshLocalPDF(hasCover?key:null);
+    dialog.dataset.material=isBook?materialOf(bookById.get(key)):"debate";$("detail-connections").hidden=true;renderEditionPicker(hasCover?key:null);refreshLocalPDF(hasCover?key:null);
     dialog.setAttribute("data-book",String(isBook));
     $("detail-sources").hidden=true;$("detail-source-list").replaceChildren();$("af-first-source").hidden=true;$("af-first-source").removeAttribute("href");
     if(!dialog.open){if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","")}
@@ -562,6 +581,7 @@
     }
     $("detail-sources").hidden=!target.children.length;
     if(target.firstElementChild){const primary=$("af-first-source");primary.href=target.firstElementChild.href;primary.hidden=false;primary.textContent=(b.notice||/notice|édition|catalogue|abonnement/i.test(first?.access||"")?"Open reference":"Open source")+" ↗"}
+    if(readingEditions(id).length){const preferred=readingEditions(id)[0];const primary=$("af-first-source");primary.href=preferred.url;primary.hidden=false;primary.textContent="Cannan I · PDF ↗"}
     const keys=topicsById.get(id)||[];$("detail-connections").hidden=!keys.length;$("detail-keywords").replaceChildren(...keys.map(k=>topicButton(k,()=>{closeDetail();browseSubject("","all",k)})));
     const candidates=books.filter(x=>x.id!==id).map(x=>({b:x,common:(topicsById.get(x.id)||[]).filter(k=>keys.includes(k))})).filter(x=>x.common.length).sort((a,b)=>((id==="E98"&&b.b.id==="E99")||(id==="E99"&&b.b.id==="E98")?1:0)-((id==="E98"&&a.b.id==="E99")||(id==="E99"&&a.b.id==="E98")?1:0)||b.common.length-a.common.length);const selected=[];
     for(const m of ["books","texts","references"]){const match=candidates.filter(x=>materialOf(x.b)===m).slice(0,2);selected.push(...match)}

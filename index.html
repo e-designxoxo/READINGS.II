@@ -21,12 +21,12 @@
   <link rel="stylesheet" href="hero.css?v=release-20261226">
   <script defer src="hero.js?v=study-20261227"></script>
   <link rel="stylesheet" href="dashboard.css?v=study-20261227">
-  <script defer src="data.js?v=verified-books-20261228"></script>
+  <script defer src="data.js?v=smith-editions-20261228"></script>
   <link rel="stylesheet" href="deep-focus.css?v=study-20261227">
   <script defer src="deep-focus.js?v=study-20261227"></script>
-  <link rel="stylesheet" href="atlas.css?v=verified-books-20261228">
-  <script defer src="atlas-data.js?v=verified-books-20261228"></script>
-  <script defer src="dashboard.js?v=verified-books-20261228"></script>
+  <link rel="stylesheet" href="atlas.css?v=smith-editions-20261228">
+  <script defer src="atlas-data.js?v=smith-editions-20261228"></script>
+  <script defer src="dashboard.js?v=smith-editions-20261228"></script>
 </head>
 <body>
   <main>
@@ -195,7 +195,13 @@
             </div>
           </section>
           <section id="detail-local-pdf" class="detail-section" hidden>
-            <h3>Your reading copy</h3>
+            <div id="edition-picker" class="edition-picker" hidden>
+              <h3>Reading editions</h3>
+              <div id="edition-options" class="edition-options" role="group" aria-label="Choose reading edition"></div>
+              <div class="edition-access"><a class="biblio-button primary" id="edition-source" target="_blank" rel="noopener noreferrer" hidden>Open PDF ↗</a><p class="note-hint" id="edition-source-note" role="status"></p></div>
+              <h4 id="edition-attach-heading"></h4>
+            </div>
+            <h3 id="plain-reading-copy-title">Your reading copy</h3>
             <p class="note-hint">Attach a PDF you have permission to use. It stays in this browser on this device and is not included in the notebook backup.</p>
             <div class="detail-controls local-pdf-actions">
               <a class="biblio-button primary" id="local-pdf-open" target="_blank" rel="noopener noreferrer" hidden>Open attached PDF ↗</a>
