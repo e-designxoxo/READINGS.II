@@ -38,7 +38,7 @@
 
 /* V5 — open editorial navigation, typographic hierarchy and understated controls.
    The V3 colours and the entrance remain unchanged. */
-:root{--b-radius:17px}
+:root{--b-radius:10px}
 .biblio-shell{padding-top:20px}
 .biblio-masthead{
   top:14px;min-height:156px;margin:0 clamp(20px,3.8vw,64px);
